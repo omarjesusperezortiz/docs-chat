@@ -15,7 +15,8 @@ CREATE TABLE IF NOT EXISTS questions (
     first_token_ms INTEGER,     -- NULL when nothing was written
     vote INTEGER,               -- 1, -1 or NULL
     answer TEXT,                -- NULL in rows from before this column existed
-    sources TEXT                -- JSON list of {file, text}, also for refusals
+    sources TEXT,               -- JSON list of {file, text}, also for refusals
+    cached_from TEXT            -- the question that got this answer first, NULL if it is new
 )
 """
 
@@ -31,7 +32,7 @@ class QuestionLog:
             db.execute(SCHEMA)
             # A database from an older version has the table, but not the new columns.
             existing = {column["name"] for column in db.execute("PRAGMA table_info(questions)")}
-            for name in ("answer", "sources"):
+            for name in ("answer", "sources", "cached_from"):
                 if name not in existing:
                     db.execute(f"ALTER TABLE questions ADD COLUMN {name} TEXT")
 
@@ -48,12 +49,14 @@ class QuestionLog:
         first_token_ms: int | None,
         answer: str | None = None,
         sources: list[dict] | None = None,
+        cached_from: str | None = None,
     ) -> int:
         with closing(self._connect()) as db, db:
             row = db.execute(
-                "INSERT INTO questions (question, status, first_token_ms, answer, sources)"
-                " VALUES (?, ?, ?, ?, ?)",
-                (question, status, first_token_ms, answer, json.dumps(sources or [])),
+                "INSERT INTO questions"
+                " (question, status, first_token_ms, answer, sources, cached_from)"
+                " VALUES (?, ?, ?, ?, ?, ?)",
+                (question, status, first_token_ms, answer, json.dumps(sources or []), cached_from),
             )
             return row.lastrowid
 
@@ -63,6 +66,11 @@ class QuestionLog:
             return (
                 db.execute("UPDATE questions SET vote = ? WHERE id = ?", (value, id)).rowcount > 0
             )
+
+    def answer(self, id: int) -> str | None:
+        with closing(self._connect()) as db:
+            row = db.execute("SELECT answer FROM questions WHERE id = ?", (id,)).fetchone()
+            return row["answer"] if row else None
 
     def rows(self, columns: str = "*") -> list[dict]:
         """Newest first."""

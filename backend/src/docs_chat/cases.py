@@ -70,7 +70,13 @@ def draft(rows: list[dict]) -> list[dict]:
 
 
 def is_usable(row: dict) -> bool:
-    """False for old rows without sources, and for answers that never finished."""
+    """False for old rows without sources, unfinished answers and answers to another question.
+
+    The cache can give the answer of a similar question. Its sources were found for that other
+    question, so they would make a misleading test case.
+    """
+    if row["cached_from"] and question_key(row["cached_from"]) != question_key(row["question"]):
+        return False
     has_sources = json.loads(row["sources"] or "[]") != []
     return has_sources and row["status"] in ("answered", "uncited", "refused")
 
@@ -156,7 +162,8 @@ def main(argv: list[str] | None = None, log_file: Path = LOG_FILE) -> None:
             sys.exit(f"There is no question log at {log_file}")
         rows = QuestionLog(log_file).rows()
         usable = [row for row in rows if is_usable(row)]
-        print(f"Rows skipped (no saved sources or no finished answer): {len(rows) - len(usable)}")
+        skipped = len(rows) - len(usable)
+        print(f"Rows skipped (no own sources or no finished answer): {skipped}")
         entries = draft(usable)
         if not entries:
             sys.exit("Nothing to review, so no file was written.")

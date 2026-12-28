@@ -3,6 +3,7 @@
 import os
 from pathlib import Path
 
+from docs_chat.cache import AnswerCache, CachedChat, fingerprint
 from docs_chat.chat import DocsChat
 from docs_chat.chunking import load_folder
 from docs_chat.retrieval import HybridRetriever, Reranker
@@ -12,6 +13,9 @@ DOCS_DIR = Path(os.getenv("DOCS_CHAT_DOCS", ROOT / "corpus" / "httpx"))
 INDEX_DIR = Path(os.getenv("DOCS_CHAT_INDEX", ROOT / ".index"))
 WEB_DIR = ROOT / "frontend" / "dist"
 LOG_FILE = Path(os.getenv("DOCS_CHAT_LOG", ROOT / ".data" / "questions.db"))
+# "off", "exact" or "semantic". eval/cache_pairs.py shows why "semantic" is not the default.
+CACHE_MODE = os.getenv("DOCS_CHAT_CACHE", "exact")
+CACHE_FILE = LOG_FILE.with_name("answers.db")
 CHAT_MODEL = os.getenv("DOCS_CHAT_MODEL", "ollama:llama3.2:3b")
 # Chosen on the `dev` questions by eval/run.py.
 MIN_SCORE = float(os.getenv("DOCS_CHAT_MIN_SCORE", "0.95"))
@@ -69,8 +73,25 @@ def build_retriever() -> HybridRetriever:
 
 
 def build_chat() -> DocsChat:
+    """The chat service without the answer cache. The evaluation uses this one."""
     from langchain.chat_models import init_chat_model
 
     # "provider:model", so another provider is a setting, not a code change.
     model = init_chat_model(CHAT_MODEL, temperature=0)
     return DocsChat(build_retriever(), model, min_score=MIN_SCORE)
+
+
+def open_answers(mode: str = CACHE_MODE, path: Path = CACHE_FILE) -> AnswerCache | None:
+    if mode not in ("off", "exact", "semantic"):
+        raise ValueError(f"DOCS_CHAT_CACHE must be off, exact or semantic, not {mode!r}")
+    return None if mode == "off" else AnswerCache(path)
+
+
+def build_app_chat(answers: AnswerCache | None, mode: str = CACHE_MODE) -> DocsChat | CachedChat:
+    """What the API uses: the chat service, behind the answer cache if it is on."""
+    chat = build_chat()
+    if answers is None:
+        return chat
+    # The search already loaded this embedding model, so semantic mode loads nothing new.
+    embed = chat.retriever.vector_store.embeddings.embed_query if mode == "semantic" else None
+    return CachedChat(chat, answers, fingerprint(chat, CHAT_MODEL), embed)
