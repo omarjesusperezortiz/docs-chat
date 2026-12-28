@@ -62,7 +62,7 @@ results. Every answer is in [`eval/results.json`](eval/results.json).
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TD
     Q[Question] --> V[Vector search<br/>same meaning]
     Q --> K[Keyword search<br/>exact names]
     V --> M[Merge]
