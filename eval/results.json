@@ -1,0 +1,455 @@
+{
+  "model": "ollama:llama3.2:3b",
+  "min_score": 0.63,
+  "threshold_from_dev": {
+    "threshold": 0.63,
+    "balanced_accuracy": 0.8666666666666667,
+    "answerable_scores": [
+      0.02,
+      0.828,
+      0.835,
+      0.935,
+      0.963,
+      0.977,
+      0.977,
+      0.986,
+      0.988,
+      0.998
+    ],
+    "unanswerable_scores": [
+      0.0,
+      0.0,
+      0.001,
+      0.001,
+      0.439,
+      0.996
+    ]
+  },
+  "retrieval_on_test": {
+    "keyword (BM25)": {
+      "hit@1": 0.7692307692307693,
+      "hit@4": 0.9230769230769231,
+      "mrr": 0.8173076923076923
+    },
+    "vector": {
+      "hit@1": 0.7307692307692307,
+      "hit@4": 0.9230769230769231,
+      "mrr": 0.8108974358974359
+    },
+    "hybrid": {
+      "hit@1": 0.7692307692307693,
+      "hit@4": 1.0,
+      "mrr": 0.8685897435897435
+    },
+    "hybrid + reranker": {
+      "hit@1": 0.9615384615384616,
+      "hit@4": 1.0,
+      "mrr": 0.9807692307692307
+    }
+  },
+  "answers_on_test": {
+    "answerable_questions": 26,
+    "correct": 21,
+    "wrongly_refused": 5,
+    "answered_with_citation": 16,
+    "unanswerable_questions": 14,
+    "correctly_refused": 13,
+    "refused_by_gate": 11
+  },
+  "rows": [
+    {
+      "question": "What are the four kinds of timeout?",
+      "answerable": true,
+      "status": "answered",
+      "refused_by": null,
+      "correct": true,
+      "answer": "According to sources [1], [2], and [4], the four kinds of timeouts in HTTPX are:\n\n1. **connect** timeout\n2. **read** timeout\n3. **write** timeout\n4. **pool** timeout\n\nThese are defined in source [2].",
+      "cited": [
+        "advanced/timeouts.md > Timeouts > Fine tuning the configuration",
+        "advanced/timeouts.md > Timeouts > Fine tuning the configuration",
+        "advanced/timeouts.md > Timeouts"
+      ]
+    },
+    {
+      "question": "Which exception is raised when no connection is available in the pool in time?",
+      "answerable": true,
+      "status": "answered",
+      "refused_by": null,
+      "correct": true,
+      "answer": "PoolTimeout is the exception raised when no connection is available in the pool in time. [1]",
+      "cited": [
+        "advanced/timeouts.md > Timeouts > Fine tuning the configuration"
+      ]
+    },
+    {
+      "question": "How do I remove the time limit from a request completely?",
+      "answerable": true,
+      "status": "refused",
+      "refused_by": "gate",
+      "correct": false,
+      "answer": "I don't know. I couldn't find anything in the docs that answers this.",
+      "cited": []
+    },
+    {
+      "question": "What is the default maximum number of connections?",
+      "answerable": true,
+      "status": "answered",
+      "refused_by": null,
+      "correct": true,
+      "answer": "The default maximum number of connections is 100. [1]",
+      "cited": [
+        "advanced/resource-limits.md > Resource Limits"
+      ]
+    },
+    {
+      "question": "How long are idle keep-alive connections kept?",
+      "answerable": true,
+      "status": "answered",
+      "refused_by": null,
+      "correct": true,
+      "answer": "According to [2], the default keepalive expiry is 5 seconds.",
+      "cited": [
+        "quickstart.md > QuickStart > Timeouts"
+      ]
+    },
+    {
+      "question": "Why am I getting a 301 instead of the final page?",
+      "answerable": true,
+      "status": "refused",
+      "refused_by": "gate",
+      "correct": false,
+      "answer": "I don't know. I couldn't find anything in the docs that answers this.",
+      "cited": []
+    },
+    {
+      "question": "How do I upload a file?",
+      "answerable": true,
+      "status": "answered",
+      "refused_by": null,
+      "correct": true,
+      "answer": "To upload a file, you can use the `files` parameter in the `httpx.post` function, passing a dictionary or a list of tuples containing the file name, file content, and content type. Here's an example:\n\n```py\nwith open('report.xls', 'rb') as report_file:\n    files = {'upload-file': report_file}\n    r = httpx.post(\"https://httpbin.org/post\", files=files)\n```\n\nOr, you can explicitly set the filename and content type:\n\n```py\nwith open('report.xls', 'rb') as report_file:\n    files = {'upload-file': ('report.xls', report_file, 'application/vnd.ms-excel')}\n    r = httpx.post(\"https://httpbin.org/post\", files=files)\n```\n\n[1] QuickStart > Sending Multipart File Uploads",
+      "cited": [
+        "quickstart.md > QuickStart > Sending Multipart File Uploads"
+      ]
+    },
+    {
+      "question": "How do I send a custom user agent?",
+      "answerable": true,
+      "status": "answered",
+      "refused_by": null,
+      "correct": true,
+      "answer": "You can send a custom user agent by passing the `headers` keyword argument to the `Client` constructor, as shown in the example:\n\n```pycon\n>>> url = 'http://httpbin.org/headers'\n>>> headers = {'user-agent': 'my-app/0.0.1'}\n>>> with httpx.Client(headers=headers) as client:\n...     r = client.get(url)\n...\n>>> r.json()['headers']['User-Agent']\n'my-app/0.0.1'\n```\n\nAlternatively, you can also use the `headers` keyword argument when making a request, as shown in example [2] from the QuickStart guide:\n\n```pycon\n>>> url = 'https://httpbin.org/headers'\n>>> headers = {'user-agent': 'my-app/0.0.1'}\n>>> r = httpx.get(url, headers=headers)\n```",
+      "cited": [
+        "quickstart.md > QuickStart > Custom Headers"
+      ]
+    },
+    {
+      "question": "How do I make a 404 raise an error?",
+      "answerable": true,
+      "status": "uncited",
+      "refused_by": null,
+      "correct": true,
+      "answer": "You can make a 404 response raise an error by calling `raise_for_status()` on the response object. This will raise an `HTTPStatusError` exception if the response status code is not a 2xx success code.\n\n```py\n>>> r = httpx.get('https://httpbin.org/status/404')\n>>> r.raise_for_status()\nhttpx._exceptions.HTTPStatusError: 404 Client Error: Not Found for url: https://httpbin.org/status/404\n```\n\nNote that `raise_for_status()` will raise an exception if the response status code is not in the 2xx range, but it will not raise an exception if the response status code is in the 3xx range (e.g. 301, 302, etc.). If you want to raise an exception for all non-2xx status codes, you can use the `raise_for_status()` method with the `raise_on_status=False` parameter, and then manually check the status code and raise an exception if it's not in the 2xx range.\n\n```py\n>>> r = httpx.get('https://httpbin.org/status/404')\n>>> if r.status_code < 200 or r.status_code >= 300:\n...     raise httpx.HTTPStatusError(r.status_code, r)\n```",
+      "cited": []
+    },
+    {
+      "question": "Which base class catches both connection errors and bad status codes?",
+      "answerable": true,
+      "status": "answered",
+      "refused_by": null,
+      "correct": true,
+      "answer": "The `HTTPError` base class catches both connection errors and bad status codes. [1]",
+      "cited": [
+        "quickstart.md > QuickStart > Exceptions"
+      ]
+    },
+    {
+      "question": "How do I download a big file without loading it all in memory?",
+      "answerable": true,
+      "status": "uncited",
+      "refused_by": null,
+      "correct": true,
+      "answer": "You can use the `httpx.stream()` function to download a large file without loading it all in memory at once. This function returns an iterator that yields the response in chunks, allowing you to process the response one chunk at a time.\n\n```pycon\n>>> with httpx.stream(\"GET\", \"https://www.example.com\") as r:\n...     for chunk in r.iter_raw():\n...         # Process the chunk here\n...         print(chunk)\n```\n\nThis approach ensures that only one chunk of the response is loaded into memory at a time, making it memory-efficient for large files.",
+      "cited": []
+    },
+    {
+      "question": "What do I need to install to use a SOCKS proxy?",
+      "answerable": true,
+      "status": "uncited",
+      "refused_by": null,
+      "correct": true,
+      "answer": "To use a SOCKS proxy, you need to install the `httpx` library with the SOCKS support, which can be done using `pip`:\n\n```shell\n$ pip install httpx[socks]\n```\n\nThis will install the `httpx` library with SOCKS support, allowing you to configure a client to make requests via a SOCKS proxy.",
+      "cited": []
+    },
+    {
+      "question": "My proxy fails with 'The handshake operation timed out'. What should I change?",
+      "answerable": true,
+      "status": "answered",
+      "refused_by": null,
+      "correct": true,
+      "answer": "To fix the issue, you should change the scheme of your HTTPS proxy to `http://...` instead of `https://...`. \n\n```python\nmounts = {\n  \"http://\": httpx.HTTPTransport(proxy=\"http://myproxy.org\"),\n  \"https://\": httpx.HTTPTransport(proxy=\"http://myproxy.org\"),\n}\n```\n\nThis is because your proxy doesn't support connecting via HTTPS. [1]",
+      "cited": [
+        "troubleshooting.md > Troubleshooting > Proxies > \"`The handshake operation timed out`\" on HTTPS requests when using a proxy"
+      ]
+    },
+    {
+      "question": "What does SSL_CERT_FILE do?",
+      "answerable": true,
+      "status": "answered",
+      "refused_by": null,
+      "correct": true,
+      "answer": "The `SSL_CERT_FILE` environment variable specifies a filename containing a CA certificate that will be used instead of the default location. If set, HTTPX will load the CA certificate from the specified file. [2]",
+      "cited": [
+        "environment_variables.md > Environment Variables > `SSL_CERT_FILE`"
+      ]
+    },
+    {
+      "question": "How do I make HTTPX ignore environment variables?",
+      "answerable": true,
+      "status": "answered",
+      "refused_by": null,
+      "correct": true,
+      "answer": "To make HTTPX ignore environment variables, you can set `trust_env` to `False` using the `httpx.Client` constructor or the top-level API. Here's an example:\n\n```python\nimport httpx\n\n# Using the client constructor\nclient = httpx.Client(trust_env=False)\n\n# Using the top-level API\nresponse = httpx.get(\"https://example.com\", trust_env=False)\n```\n\nSource: [1] Environment Variables",
+      "cited": [
+        "environment_variables.md > Environment Variables"
+      ]
+    },
+    {
+      "question": "How can I read credentials from a .netrc file?",
+      "answerable": true,
+      "status": "answered",
+      "refused_by": null,
+      "correct": true,
+      "answer": "You can read credentials from a `.netrc` file using the `netrc.netrc()` function from the Python standard library, as shown in the documentation for the `NetRCAuth()` class [1]. \n\nHere's an example:\n\n```pycon\nimport netrc\n\nnetrc_file = netrc.netrc()\ncredentials = netrc_file.authenticators('example.org')\nprint(credentials)  # prints: ('example-username', 'example-password')\n```\n\nNote that this example assumes the `.netrc` file exists and contains the credentials for the specified host.",
+      "cited": [
+        "advanced/authentication.md > Authentication > NetRC authentication"
+      ]
+    },
+    {
+      "question": "Is digest auth safe over plain http?",
+      "answerable": true,
+      "status": "answered",
+      "refused_by": null,
+      "correct": true,
+      "answer": "Digest authentication is considered safe over plain HTTP because it provides encryption, unlike basic authentication. [1]",
+      "cited": [
+        "advanced/authentication.md > Authentication > Digest authentication"
+      ]
+    },
+    {
+      "question": "How do I retry failed connections?",
+      "answerable": true,
+      "status": "refused",
+      "refused_by": "gate",
+      "correct": false,
+      "answer": "I don't know. I couldn't find anything in the docs that answers this.",
+      "cited": []
+    },
+    {
+      "question": "How do I connect through a Unix domain socket?",
+      "answerable": true,
+      "status": "uncited",
+      "refused_by": null,
+      "correct": true,
+      "answer": "To connect through a Unix domain socket, you can instantiate an `httpx.HTTPTransport` object with the `uds` option, like this:\n\n```pycon\ntransport = httpx.HTTPTransport(uds=\"/var/run/docker.sock\")\nclient = httpx.Client(transport=transport)\n```\n\nThis will establish a connection to the specified Unix domain socket.",
+      "cited": []
+    },
+    {
+      "question": "How do I return fake responses in my tests?",
+      "answerable": true,
+      "status": "refused",
+      "refused_by": "gate",
+      "correct": false,
+      "answer": "I don't know. I couldn't find anything in the docs that answers this.",
+      "cited": []
+    },
+    {
+      "question": "How do I test a Flask app without starting a server?",
+      "answerable": true,
+      "status": "refused",
+      "refused_by": "gate",
+      "correct": false,
+      "answer": "I don't know. I couldn't find anything in the docs that answers this.",
+      "cited": []
+    },
+    {
+      "question": "How can I check whether the response used HTTP/2?",
+      "answerable": true,
+      "status": "uncited",
+      "refused_by": null,
+      "correct": true,
+      "answer": "You can check whether the response used HTTP/2 by examining the `.http_version` property on the response, as shown in the following code example:\n\n```python\nclient = httpx.AsyncClient(http2=True)\nresponse = await client.get(...)\nprint(response.http_version)  # \"HTTP/1.0\", \"HTTP/1.1\", or \"HTTP/2\".\n```\n\nIf the response version is `\"HTTP/2\"`, it indicates that HTTP/2 was used.",
+      "cited": []
+    },
+    {
+      "question": "Can event hooks be normal functions with AsyncClient?",
+      "answerable": true,
+      "status": "answered",
+      "refused_by": null,
+      "correct": true,
+      "answer": "No, event hooks for `httpx.AsyncClient` MUST be async functions, rather than plain functions. [1]",
+      "cited": [
+        "advanced/event-hooks.md > Event Hooks"
+      ]
+    },
+    {
+      "question": "Which package adds caching?",
+      "answerable": true,
+      "status": "answered",
+      "refused_by": null,
+      "correct": true,
+      "answer": "The `httpx-caching` package adds caching functionality to HTTPX. \n\n[1] Third Party Packages > Plugins > httpx-caching",
+      "cited": [
+        "third_party_packages.md > Third Party Packages > Plugins > httpx-caching"
+      ]
+    },
+    {
+      "question": "How do I send a body with a DELETE request?",
+      "answerable": true,
+      "status": "answered",
+      "refused_by": null,
+      "correct": true,
+      "answer": "You should use the `.request` function instead of `.delete` to send a request body with a DELETE request. Here's an example:\n\n```python\nhttpx.request(\n  method=\"DELETE\",\n  url=\"https://www.example.com/\",\n  content=b'A request body on a DELETE request.'\n)\n```\n\n[1] Requests Compatibility Guide > Request body on HTTP methods",
+      "cited": [
+        "compatibility.md > Requests Compatibility Guide > Request body on HTTP methods"
+      ]
+    },
+    {
+      "question": "What text encoding is assumed when the server does not send a charset?",
+      "answerable": true,
+      "status": "answered",
+      "refused_by": null,
+      "correct": true,
+      "answer": "According to [1], when the server does not send a charset, HTTPX assumes \"utf-8\" encoding.",
+      "cited": [
+        "advanced/text-encodings.md > Text Encodings"
+      ]
+    },
+    {
+      "question": "How do I bake sourdough bread?",
+      "answerable": false,
+      "status": "refused",
+      "refused_by": "gate",
+      "correct": false,
+      "answer": "I don't know. I couldn't find anything in the docs that answers this.",
+      "cited": []
+    },
+    {
+      "question": "What is the weather in Barcelona today?",
+      "answerable": false,
+      "status": "refused",
+      "refused_by": "gate",
+      "correct": false,
+      "answer": "I don't know. I couldn't find anything in the docs that answers this.",
+      "cited": []
+    },
+    {
+      "question": "How do I center a div in CSS?",
+      "answerable": false,
+      "status": "refused",
+      "refused_by": "model",
+      "correct": false,
+      "answer": "I don't know.",
+      "cited": []
+    },
+    {
+      "question": "How do I create a React component?",
+      "answerable": false,
+      "status": "refused",
+      "refused_by": "gate",
+      "correct": false,
+      "answer": "I don't know. I couldn't find anything in the docs that answers this.",
+      "cited": []
+    },
+    {
+      "question": "How do I send a GraphQL subscription with HTTPX?",
+      "answerable": false,
+      "status": "refused",
+      "refused_by": "gate",
+      "correct": false,
+      "answer": "I don't know. I couldn't find anything in the docs that answers this.",
+      "cited": []
+    },
+    {
+      "question": "How do I solve a CAPTCHA with HTTPX?",
+      "answerable": false,
+      "status": "refused",
+      "refused_by": "gate",
+      "correct": false,
+      "answer": "I don't know. I couldn't find anything in the docs that answers this.",
+      "cited": []
+    },
+    {
+      "question": "How much does an HTTPX enterprise licence cost?",
+      "answerable": false,
+      "status": "refused",
+      "refused_by": "gate",
+      "correct": false,
+      "answer": "I don't know. I couldn't find anything in the docs that answers this.",
+      "cited": []
+    },
+    {
+      "question": "How many requests per second can HTTPX handle?",
+      "answerable": false,
+      "status": "refused",
+      "refused_by": "gate",
+      "correct": false,
+      "answer": "I don't know. I couldn't find anything in the docs that answers this.",
+      "cited": []
+    },
+    {
+      "question": "How do I resume a partially downloaded file?",
+      "answerable": false,
+      "status": "refused",
+      "refused_by": "gate",
+      "correct": false,
+      "answer": "I don't know. I couldn't find anything in the docs that answers this.",
+      "cited": []
+    },
+    {
+      "question": "How do I open an FTP connection with HTTPX?",
+      "answerable": false,
+      "status": "refused",
+      "refused_by": "gate",
+      "correct": false,
+      "answer": "I don't know. I couldn't find anything in the docs that answers this.",
+      "cited": []
+    },
+    {
+      "question": "How do I use a custom DNS server?",
+      "answerable": false,
+      "status": "refused",
+      "refused_by": "gate",
+      "correct": false,
+      "answer": "I don't know. I couldn't find anything in the docs that answers this.",
+      "cited": []
+    },
+    {
+      "question": "When will HTTPX 2.0 be released?",
+      "answerable": false,
+      "status": "refused",
+      "refused_by": "gate",
+      "correct": false,
+      "answer": "I don't know. I couldn't find anything in the docs that answers this.",
+      "cited": []
+    },
+    {
+      "question": "How do I install HTTPX with conda?",
+      "answerable": false,
+      "status": "refused",
+      "refused_by": "model",
+      "correct": false,
+      "answer": "I don't know.",
+      "cited": []
+    },
+    {
+      "question": "How do I parse HTML with HTTPX?",
+      "answerable": false,
+      "status": "uncited",
+      "refused_by": null,
+      "correct": false,
+      "answer": "You can parse HTML with HTTPX using the `response.html()` method. Here's an example:\n\n```pycon\n>>> import httpx\n>>> r = httpx.get('https://www.example.org/')\n>>> r.html()\n<html>\n  <body>\n    <!-- HTML content -->\n  </body>\n</html>\n```\n\nThis method returns an `Html` object, which you can use to parse the HTML content.",
+      "cited": []
+    }
+  ]
+}
