@@ -1,0 +1,1156 @@
+{
+  "model": "ollama:llama3.2:3b",
+  "questions": 46,
+  "meanings": 22,
+  "modes": {
+    "off": {
+      "model_calls": 49,
+      "hits": 0,
+      "wrong_hits": 0,
+      "median_first_token_ms_hits": null,
+      "median_first_token_ms_misses": 1175.5,
+      "median_first_token_ms_all": 1175.5,
+      "by_status": {
+        "uncited": 18,
+        "answered": 27,
+        "refused": 1
+      },
+      "rows": [
+        {
+          "question": "What do I set so that redirects are followed?",
+          "status": "uncited",
+          "first_token_ms": 1337,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "To follow redirects, you need to set the `follow_redirects` parameter to `True` when making a request. This can be done when creating a client instance with `follow_redirects=True` or when making a request with `follow_redirects=True`. \n\nExample:\n```python\nresponse = client.get(url, follow_redirects=True)\n```\nor\n```python\nclient = httpx.Client(follow_redirects=True)\n```"
+        },
+        {
+          "question": "What is the default timeout in HTTPX?",
+          "status": "answered",
+          "first_token_ms": 873,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "The default timeout in HTTPX is 5 seconds. [1]"
+        },
+        {
+          "question": "Which exception is the base class for all HTTPX errors?",
+          "status": "answered",
+          "first_token_ms": 1897,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "The base class for all HTTPX errors is `httpx.HTTPError`. [1]"
+        },
+        {
+          "question": "How do I make an async request?",
+          "status": "answered",
+          "first_token_ms": 1114,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "To make an async request, you'll need an `AsyncClient`. Here's an example:\n\n```pycon\n>>> async with httpx.AsyncClient() as client:\n...     r = await client.get('https://www.example.com/')\n...\n>>> r\n<Response [200 OK]>\n```\n\nSource: Async Support > Making Async requests [1]"
+        },
+        {
+          "question": "how do i use http/2",
+          "status": "uncited",
+          "first_token_ms": 1726,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "To use HTTP/2, you need to enable it on the client. This can be done by installing the optional HTTP/2 dependencies and instantiating a client with `http2=True`. \n\n```python\n$ pip install httpx[http2]\n```\n\n```python\nclient = httpx.AsyncClient(http2=True)\n```\n\nOr, you can use a context manager to ensure that all HTTP connections are nicely scoped:\n\n```python\nasync with httpx.AsyncClient(http2=True) as client:\n    ...\n```"
+        },
+        {
+          "question": "How can I send my requests through a proxy?",
+          "status": "uncited",
+          "first_token_ms": 1393,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "To send requests through a proxy, you can set the `HTTP_PROXY`, `HTTPS_PROXY`, or `ALL_PROXY` environment variable to the URL of your proxy server. For example:\n\n```bash\nexport HTTP_PROXY=http://my-external-proxy.com:1234\n```\n\nThen, when making an HTTP request, you can use the `httpx` library with the `trust_env=False` parameter to use the proxy:\n\n```bash\npython -c \"import httpx; httpx.get('http://example.com', trust_env=False)\"\n```\n\nAlternatively, you can use the `mounts` dictionary to define a transport that routes requests through a proxy by default, except for specific URLs. For example:\n\n```python\nmounts = {\n    \"all://\": httpx.HTTPTransport(proxy=\"http://localhost:8031\"),\n    \"all://example.com\": None,\n}\n```\n\nThis way, requests to `example.com` will be sent directly, bypassing the proxy."
+        },
+        {
+          "question": "What is the connect timeout?",
+          "status": "answered",
+          "first_token_ms": 1322,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "The connect timeout is the maximum amount of time to wait until a socket connection to the requested host is established. If HTTPX is unable to connect within this time frame, a `ConnectTimeout` exception is raised. [1]"
+        },
+        {
+          "question": "How do I remove the default timeout in HTTPX?",
+          "status": "answered",
+          "first_token_ms": 648,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "To remove the default timeout in HTTPX, you can set the `timeout` parameter to `None` when creating a client instance:\n\n```pycon\nclient = httpx.Client(timeout=None)\n```\n\nThis will disable all timeouts by default. [1]"
+        },
+        {
+          "question": "What are event hooks?",
+          "status": "answered",
+          "first_token_ms": 1541,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "Event hooks are a feature in HTTPX that allow you to register functions to be called at specific points during the HTTP request and response lifecycle. These functions can be used to install client-wide functionality such as logging, monitoring, or tracing. [1]"
+        },
+        {
+          "question": "What is the read timeout?",
+          "status": "answered",
+          "first_token_ms": 1110,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "The read timeout is specified by the `read` timeout value in the `extensions` dictionary. [2]"
+        },
+        {
+          "question": "What can I catch to handle every HTTPX error?",
+          "status": "uncited",
+          "first_token_ms": 1719,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "You can catch `httpx.HTTPError` to handle every HTTPX error. This class includes both `RequestError` and `HTTPStatusError` exceptions. \n\n```python\ntry:\n    response = httpx.get(\"https://www.example.com/\")\n    response.raise_for_status()\nexcept httpx.HTTPError as exc:\n    print(f\"Error while requesting {exc.request.url!r}.\")\n```"
+        },
+        {
+          "question": "How do I turn off SSL verification?",
+          "status": "uncited",
+          "first_token_ms": 1710,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "You can disable SSL verification by passing `verify=False` when making an HTTPS request with `httpx`. \n\n```pycon\n>>> httpx.get(\"https://expired.badssl.com/\", verify=False)\n<Response [200 OK]>\n```"
+        },
+        {
+          "question": "How do I stream a response in async code?",
+          "status": "uncited",
+          "first_token_ms": 1054,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "To stream a response in async code, you can use the `Response.aiter_bytes()`, `Response.aiter_text()`, `Response.aiter_lines()`, or `Response.aiter_raw()` methods.\n\nHere's an example using `Response.aiter_bytes()`:\n\n```python\nimport httpx\n\nasync def home():\n    async with httpx.AsyncClient() as client:\n        response = await client.get('https://www.example.com/')\n        for chunk in response.aiter_bytes():\n            # Process the chunk\n            pass\n\nhome()\n```\n\nOr, you can use the `stream=True` parameter when sending a request:\n\n```python\nimport httpx\n\nasync def home():\n    async with httpx.AsyncClient() as client:\n        response = await client.get('https://www.example.com/', stream=True)\n        for chunk in response.aiter_bytes():\n            # Process the chunk\n            pass\n\nhome()\n```\n\nNote that you should always call `Response.aclose()` when you're done with the response, as mentioned in the warning in [source 3]."
+        },
+        {
+          "question": "How do I stream a response?",
+          "status": "answered",
+          "first_token_ms": 1840,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "You can stream a response using the `.stream()` interface, which provides methods such as `.iter_bytes()`, `.iter_text()`, `.iter_lines()`, and `.iter_raw()` to access the response content.\n\n```pycon\nwith httpx.stream(\"GET\", \"https://www.example.com\") as r:\n    for data in r.iter_bytes():\n        print(data)\n```\n\nOr, for text responses:\n\n```pycon\nwith httpx.stream(\"GET\", \"https://www.example.com\") as r:\n    for text in r.iter_text():\n        print(text)\n```\n\nOr, for line-by-line text responses:\n\n```pycon\nwith httpx.stream(\"GET\", \"https://www.example.com\") as r:\n    for line in r.iter_lines():\n        print(line)\n```\n\nNote that the `.stream()` interface automatically closes the response when the stream block exits, so you don't need to call `.aclose()` explicitly. [1]"
+        },
+        {
+          "question": "How do I set a proxy?",
+          "status": "uncited",
+          "first_token_ms": 1441,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "To set a proxy, you can use the `proxy` parameter when initializing the HTTPX client or when making a request. For example:\n\n```python\nimport httpx\n\nhttpx.init(proxy='http://my-external-proxy.com:1234')\n```\n\nAlternatively, you can set environment variables `HTTP_PROXY`, `HTTPS_PROXY`, or `ALL_PROXY` to specify the proxy URL. For example:\n\n```bash\nexport HTTP_PROXY=http://my-external-proxy.com:1234\n```\n\nThen, you can make a request without specifying the proxy:\n\n```python\nimport httpx\n\nresponse = httpx.get('http://example.com')\n```"
+        },
+        {
+          "question": "Which exception is the base class for all HTTPX errors?",
+          "status": "answered",
+          "first_token_ms": 156,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "The base class for all HTTPX errors is `httpx.HTTPError`. [1]"
+        },
+        {
+          "question": "How do I post JSON data?",
+          "status": "answered",
+          "first_token_ms": 1061,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "To post JSON data, you can use the `.post` function with the `json` argument, like this:\n\n```pycon\n>>> r = httpx.post(\"https://httpbin.org/post\", json={'key': 'value'})\n>>> r\nhttpx.Response\n```\n\nThis will send a POST request with the JSON data in the request body. [1]"
+        },
+        {
+          "question": "How do I turn off SSL verification?",
+          "status": "uncited",
+          "first_token_ms": 164,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "You can disable SSL verification by passing `verify=False` when making an HTTPS request with `httpx`. \n\n```pycon\n>>> httpx.get(\"https://expired.badssl.com/\", verify=False)\n<Response [200 OK]>\n```"
+        },
+        {
+          "question": "How can I send requests with async and await?",
+          "status": "answered",
+          "first_token_ms": 431,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "To send requests with async and await, you should use the `response = await client.get(...)` style for all of the following:\n\n* `AsyncClient.get(url, ...)`\n* `AsyncClient.options(url, ...)`\n* `AsyncClient.head(url, ...)`\n* `AsyncClient.post(url, ...)`\n* `AsyncClient.put(url, ...)`\n* `AsyncClient.patch(url, ...)`\n* `AsyncClient.delete(url, ...)`\n* `AsyncClient.request(method, url, ...)`\n* `AsyncClient.send(request, ...)`\n\nHere's an example:\n\n```pycon\nasync with httpx.AsyncClient() as client:\n    r = await client.get('https://www.example.com/')\n    print(r.status_code)  # prints 200\n    print(r.text)  # prints the response text\n```\n\n[1] Async Support > Making Async requests"
+        },
+        {
+          "question": "After how many seconds does HTTPX time out by default?",
+          "status": "answered",
+          "first_token_ms": 1089,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "HTTPX times out by default after 5 seconds of network inactivity. [1]"
+        },
+        {
+          "question": "How do I not follow redirects?",
+          "status": "uncited",
+          "first_token_ms": 429,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "To not follow redirects, you can use the `follow_redirects=False` parameter when making a request. Here's an example:\n\n```python\nresponse = client.get(url, follow_redirects=False)\n```\n\nOr, you can instantiate a client with redirect following disabled by default:\n\n```python\nclient = httpx.Client(follow_redirects=False)\n```\n\nThis will prevent HTTPX from following redirects for the request."
+        },
+        {
+          "question": "How can I send a JSON body in a POST request?",
+          "status": "uncited",
+          "first_token_ms": 1670,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "You can send a JSON body in a POST request using the `.json()` argument in the `.post()` function. Here's an example:\n\n```python\nimport httpx\n\ndata = {'integer': 123, 'boolean': True, 'list': ['a', 'b', 'c']}\nr = httpx.post(\"https://httpbin.org/post\", json=data)\nprint(r.text)\n```\n\nThis will send a JSON body in the POST request."
+        },
+        {
+          "question": "What does HTTPX mean by event hooks?",
+          "status": "answered",
+          "first_token_ms": 1241,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "HTTPX refers to \"event hooks\" as a way to register client-wide functionality that is called every time a particular type of event takes place. [1]"
+        },
+        {
+          "question": "How do I use my own certificates for SSL verification?",
+          "status": "answered",
+          "first_token_ms": 1579,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "To use your own certificates for SSL verification, you can create an SSL context with the `load_cert_chain()` API, as shown in [2]. This will load the server key and certificate files when starting your local server, and then configure `httpx` to use the certificates stored in `client.pem` as shown in [1].\n\n```python\nctx = ssl.create_default_context(cafile=\"client.pem\")\nclient = httpx.Client(verify=ctx)\n```\n\nAlternatively, you can pass the `verify` parameter when instantiating the `Client()` instance, as shown in [3]. This will use the `certifi CA bundle` by default, but you can also pass an `SSL Context` instance to use a custom certificate store.\n\n```python\nimport certifi\nimport httpx\nimport ssl\n\nctx = ssl.create_default_context(cafile=certifi.where())\nclient = httpx.Client(verify=ctx)\n```"
+        },
+        {
+          "question": "Which exception is raised for a 500 status?",
+          "status": "refused",
+          "first_token_ms": 1954,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "I don't know. I couldn't find anything in the docs that answers this."
+        },
+        {
+          "question": "What does the connect timeout measure?",
+          "status": "answered",
+          "first_token_ms": 2704,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "The connect timeout measures the maximum amount of time to wait until a socket connection to the requested host is established. [2]"
+        },
+        {
+          "question": "How can I make requests without verifying the certificate?",
+          "status": "answered",
+          "first_token_ms": 1258,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "You can disable SSL verification by passing `verify=False` to the `httpx.Client` constructor:\n\n```python\nclient = httpx.Client(verify=False)\n```\n\nThis will allow requests to proceed without verifying the certificate, but be aware that this makes the connection insecure. [4]"
+        },
+        {
+          "question": "How do I follow redirects?",
+          "status": "uncited",
+          "first_token_ms": 1327,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "To follow redirects, you can use the `follow_redirects` parameter when making a request. Here's an example:\n\n```pycon\n>>> r = httpx.get('http://github.com/', follow_redirects=True)\n>>> r.url\nURL('https://github.com/')\n>>> r.status_code\n200\n>>> r.history\n[<Response [301 Moved Permanently]>]\n```\n\nAlternatively, you can instantiate a client with `follow_redirects` enabled by default:\n\n```pycon\nclient = httpx.Client(follow_redirects=True)\nr = client.get('http://github.com/')\n```\n\nNote that the `history` property of the response can be used to inspect any followed redirects."
+        },
+        {
+          "question": "What does the NO_PROXY variable do?",
+          "status": "answered",
+          "first_token_ms": 1133,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "The `NO_PROXY` variable is used to disable the proxy for specific URLs. It takes a comma-separated list of hostnames/urls as its value. When set, this variable will bypass the proxy for the specified URLs, allowing requests to be sent directly. [1]"
+        },
+        {
+          "question": "How do I make an async request?",
+          "status": "answered",
+          "first_token_ms": 685,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "To make an async request, you'll need an `AsyncClient`. Here's an example:\n\n```pycon\n>>> async with httpx.AsyncClient() as client:\n...     r = await client.get('https://www.example.com/')\n...\n>>> r\n<Response [200 OK]>\n```\n\nSource: Async Support > Making Async requests [1]"
+        },
+        {
+          "question": "How do I get JSON data?",
+          "status": "uncited",
+          "first_token_ms": 657,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "To get JSON data, you can use the `.json()` method on the `Response` instance returned by the `httpx.get()` or `httpx.post()` function.\n\n```pycon\n>>> r = httpx.get('https://api.github.com/events')\n>>> r.json()\n[{u'repository': {u'open_issues': 0, u'url': 'https://github.com/...' ...  }}]\n```\n\nNote that if the response status code is not successful, the `.json()` method will raise an exception. You can use the `.raise_for_status()` method to raise an exception for unsuccessful status codes, or handle the exception manually."
+        },
+        {
+          "question": "How do I set a proxy password?",
+          "status": "uncited",
+          "first_token_ms": 3001,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "You can set a proxy password by including the username and password in the `userinfo` section of the proxy URL, like this:\n\n```python\nwith httpx.Client(proxy=\"http://username:password@localhost:8030\") as client:\n    ...\n```\n\nReplace `username` and `password` with your actual proxy credentials.\n\nAlternatively, you can set the proxy password using environment variables, such as `HTTP_PROXY` and `HTTPS_PROXY`, as shown in [source 2]."
+        },
+        {
+          "question": "How do I read a response in small pieces?",
+          "status": "uncited",
+          "first_token_ms": 3628,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "You can use the `iter_lines()` method to read the response in small pieces, line by line. This method returns an iterator over the response content, where each item is a line from the response.\n\n```py\nwith httpx.stream(\"GET\", \"https://www.example.com\") as r:\n    for line in r.iter_lines():\n        print(line)\n```\n\nThis will print each line of the response one by one, without loading the entire response into memory at once."
+        },
+        {
+          "question": "How do I follow redirects?",
+          "status": "uncited",
+          "first_token_ms": 179,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "To follow redirects, you can use the `follow_redirects` parameter when making a request. Here's an example:\n\n```pycon\n>>> r = httpx.get('http://github.com/', follow_redirects=True)\n>>> r.url\nURL('https://github.com/')\n>>> r.status_code\n200\n>>> r.history\n[<Response [301 Moved Permanently]>]\n```\n\nAlternatively, you can instantiate a client with `follow_redirects` enabled by default:\n\n```pycon\nclient = httpx.Client(follow_redirects=True)\nr = client.get('http://github.com/')\n```\n\nNote that the `history` property of the response can be used to inspect any followed redirects."
+        },
+        {
+          "question": "What are event hooks?",
+          "status": "answered",
+          "first_token_ms": 1152,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "Event hooks are a feature in HTTPX that allow you to register functions to be called at specific points during the HTTP request and response lifecycle. These functions can be used to install client-wide functionality such as logging, monitoring, or tracing. [1]"
+        },
+        {
+          "question": "What do I need to do to make requests over HTTP/2?",
+          "status": "uncited",
+          "first_token_ms": 1617,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "To make requests over HTTP/2, you need to install the optional HTTP/2 dependencies and instantiate a client with HTTP/2 support enabled. You can do this by installing the `httpx[http2]` package and then creating an `httpx.AsyncClient` instance with `http2=True`.\n\n```python\n$ pip install httpx[http2]\nclient = httpx.AsyncClient(http2=True)\n```\n\nAlternatively, you can use the `httpx.AsyncClient` class as a context manager to ensure that all HTTP connections are nicely scoped and will be closed once the context block is exited.\n\n```python\nasync with httpx.AsyncClient(http2=True) as client:\n    ...\n```"
+        },
+        {
+          "question": "What is the connect timeout?",
+          "status": "answered",
+          "first_token_ms": 813,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "The connect timeout is the maximum amount of time to wait until a socket connection to the requested host is established. If HTTPX is unable to connect within this time frame, a `ConnectTimeout` exception is raised. [1]"
+        },
+        {
+          "question": "How do I set a proxy?",
+          "status": "uncited",
+          "first_token_ms": 174,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "To set a proxy, you can use the `proxy` parameter when initializing the HTTPX client or when making a request. For example:\n\n```python\nimport httpx\n\nhttpx.init(proxy='http://my-external-proxy.com:1234')\n```\n\nAlternatively, you can set environment variables `HTTP_PROXY`, `HTTPS_PROXY`, or `ALL_PROXY` to specify the proxy URL. For example:\n\n```bash\nexport HTTP_PROXY=http://my-external-proxy.com:1234\n```\n\nThen, you can make a request without specifying the proxy:\n\n```python\nimport httpx\n\nresponse = httpx.get('http://example.com')\n```"
+        },
+        {
+          "question": "What is NO_PROXY used for?",
+          "status": "answered",
+          "first_token_ms": 1260,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "`NO_PROXY` is used to disable the proxy for specific URLs. It takes a comma-separated list of hostnames/urls as its value. [3]"
+        },
+        {
+          "question": "What does the NO_PROXY variable do?",
+          "status": "answered",
+          "first_token_ms": 163,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "The `NO_PROXY` variable is used to disable the proxy for specific URLs. It takes a comma-separated list of hostnames/urls as its value. When set, this variable will bypass the proxy for the specified URLs, allowing requests to be sent directly. [1]"
+        },
+        {
+          "question": "What does the HTTP_PROXY variable do?",
+          "status": "answered",
+          "first_token_ms": 1199,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "The `HTTP_PROXY` environment variable sets the proxy to be used for `http` requests. It specifies a URL to a proxy that will be used to forward `http` requests. [1]"
+        },
+        {
+          "question": "How do I know if HTTP/2 was used?",
+          "status": "answered",
+          "first_token_ms": 1549,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "You can determine which version of the HTTP protocol was used by examining the `.http_version` property on the response. [1] \n\n```python\nclient = httpx.AsyncClient(http2=True)\nresponse = await client.get(...)\nprint(response.http_version)  # \"HTTP/1.0\", \"HTTP/1.1\", or \"HTTP/2\".\n```"
+        },
+        {
+          "question": "How do I post JSON data?",
+          "status": "answered",
+          "first_token_ms": 700,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "To post JSON data, you can use the `.post` function with the `json` argument, like this:\n\n```pycon\n>>> r = httpx.post(\"https://httpbin.org/post\", json={'key': 'value'})\n>>> r\nhttpx.Response\n```\n\nThis will send a POST request with the JSON data in the request body. [1]"
+        },
+        {
+          "question": "How do I use HTTP/2?",
+          "status": "uncited",
+          "first_token_ms": 410,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "To use HTTP/2, you need to enable it on the client. This can be done by installing the optional HTTP/2 dependencies and instantiating a client with `http2=True`. \n\n```python\n$ pip install httpx[http2]\nclient = httpx.AsyncClient(http2=True)\n```\n\nAlternatively, you can use a context manager to ensure that all HTTP connections are nicely scoped:\n\n```python\nasync with httpx.AsyncClient(http2=True) as client:\n    ...\n```"
+        },
+        {
+          "question": "How do I stream a response?",
+          "status": "answered",
+          "first_token_ms": 199,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "You can stream a response using the `.stream()` interface, which provides methods such as `.iter_bytes()`, `.iter_text()`, `.iter_lines()`, and `.iter_raw()` to access the response content.\n\n```pycon\nwith httpx.stream(\"GET\", \"https://www.example.com\") as r:\n    for data in r.iter_bytes():\n        print(data)\n```\n\nOr, for text responses:\n\n```pycon\nwith httpx.stream(\"GET\", \"https://www.example.com\") as r:\n    for text in r.iter_text():\n        print(text)\n```\n\nOr, for line-by-line text responses:\n\n```pycon\nwith httpx.stream(\"GET\", \"https://www.example.com\") as r:\n    for line in r.iter_lines():\n        print(line)\n```\n\nNote that the `.stream()` interface automatically closes the response when the stream block exits, so you don't need to call `.aclose()` explicitly. [1]"
+        },
+        {
+          "question": "What is the default timeout in HTTPX?",
+          "status": "answered",
+          "first_token_ms": 748,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "The default timeout in HTTPX is 5 seconds. [1]"
+        }
+      ]
+    },
+    "exact": {
+      "model_calls": 41,
+      "hits": 8,
+      "wrong_hits": 0,
+      "median_first_token_ms_hits": 1.0,
+      "median_first_token_ms_misses": 1342.5,
+      "median_first_token_ms_all": 1154.5,
+      "by_status": {
+        "uncited": 18,
+        "answered": 27,
+        "refused": 1
+      },
+      "rows": [
+        {
+          "question": "What do I set so that redirects are followed?",
+          "status": "uncited",
+          "first_token_ms": 1329,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "To follow redirects, you need to set the `follow_redirects` parameter to `True` when making a request. This can be done when creating a client instance with `follow_redirects=True` or when making a request with `follow_redirects=True`. \n\nExample:\n```python\nresponse = client.get(url, follow_redirects=True)\n```\nor\n```python\nclient = httpx.Client(follow_redirects=True)\n```"
+        },
+        {
+          "question": "What is the default timeout in HTTPX?",
+          "status": "answered",
+          "first_token_ms": 870,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "The default timeout in HTTPX is 5 seconds. [1]"
+        },
+        {
+          "question": "Which exception is the base class for all HTTPX errors?",
+          "status": "answered",
+          "first_token_ms": 1872,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "The base class for all HTTPX errors is `httpx.HTTPError`. [1]"
+        },
+        {
+          "question": "How do I make an async request?",
+          "status": "answered",
+          "first_token_ms": 1102,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "To make an async request, you'll need an `AsyncClient`. Here's an example:\n\n```pycon\n>>> async with httpx.AsyncClient() as client:\n...     r = await client.get('https://www.example.com/')\n...\n>>> r\n<Response [200 OK]>\n```\n\nSource: Async Support > Making Async requests [1]"
+        },
+        {
+          "question": "how do i use http/2",
+          "status": "uncited",
+          "first_token_ms": 1712,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "To use HTTP/2, you need to enable it on the client. This can be done by installing the optional HTTP/2 dependencies and instantiating a client with `http2=True`. \n\n```python\n$ pip install httpx[http2]\n```\n\n```python\nclient = httpx.AsyncClient(http2=True)\n```\n\nOr, you can use a context manager to ensure that all HTTP connections are nicely scoped:\n\n```python\nasync with httpx.AsyncClient(http2=True) as client:\n    ...\n```"
+        },
+        {
+          "question": "How can I send my requests through a proxy?",
+          "status": "uncited",
+          "first_token_ms": 1356,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "To send requests through a proxy, you can set the `HTTP_PROXY`, `HTTPS_PROXY`, or `ALL_PROXY` environment variable to the URL of your proxy server. For example:\n\n```bash\nexport HTTP_PROXY=http://my-external-proxy.com:1234\n```\n\nThen, when making an HTTP request, you can use the `httpx` library with the `trust_env=False` parameter to use the proxy:\n\n```bash\npython -c \"import httpx; httpx.get('http://example.com', trust_env=False)\"\n```\n\nAlternatively, you can use the `mounts` dictionary to define a transport that routes requests through a proxy by default, except for specific URLs. For example:\n\n```python\nmounts = {\n    \"all://\": httpx.HTTPTransport(proxy=\"http://localhost:8031\"),\n    \"all://example.com\": None,\n}\n```\n\nThis way, requests to `example.com` will be sent directly, bypassing the proxy."
+        },
+        {
+          "question": "What is the connect timeout?",
+          "status": "answered",
+          "first_token_ms": 1322,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "The connect timeout is the maximum amount of time to wait until a socket connection to the requested host is established. If HTTPX is unable to connect within this time frame, a `ConnectTimeout` exception is raised. [1]"
+        },
+        {
+          "question": "How do I remove the default timeout in HTTPX?",
+          "status": "answered",
+          "first_token_ms": 644,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "To remove the default timeout in HTTPX, you can set the `timeout` parameter to `None` when creating a client instance:\n\n```pycon\nclient = httpx.Client(timeout=None)\n```\n\nThis will disable all timeouts by default. [1]"
+        },
+        {
+          "question": "What are event hooks?",
+          "status": "answered",
+          "first_token_ms": 1532,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "Event hooks are a feature in HTTPX that allow you to register functions to be called at specific points during the HTTP request and response lifecycle. These functions can be used to install client-wide functionality such as logging, monitoring, or tracing. [1]"
+        },
+        {
+          "question": "What is the read timeout?",
+          "status": "answered",
+          "first_token_ms": 1109,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "The read timeout is specified by the `read` timeout value in the `extensions` dictionary. [2]"
+        },
+        {
+          "question": "What can I catch to handle every HTTPX error?",
+          "status": "uncited",
+          "first_token_ms": 1719,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "You can catch `httpx.HTTPError` to handle every HTTPX error. This class includes both `RequestError` and `HTTPStatusError` exceptions. \n\n```python\ntry:\n    response = httpx.get(\"https://www.example.com/\")\n    response.raise_for_status()\nexcept httpx.HTTPError as exc:\n    print(f\"Error while requesting {exc.request.url!r}.\")\n```"
+        },
+        {
+          "question": "How do I turn off SSL verification?",
+          "status": "uncited",
+          "first_token_ms": 1727,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "You can disable SSL verification by passing `verify=False` when making an HTTPS request with `httpx`. \n\n```pycon\n>>> httpx.get(\"https://expired.badssl.com/\", verify=False)\n<Response [200 OK]>\n```"
+        },
+        {
+          "question": "How do I stream a response in async code?",
+          "status": "uncited",
+          "first_token_ms": 1055,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "To stream a response in async code, you can use the `Response.aiter_bytes()`, `Response.aiter_text()`, `Response.aiter_lines()`, or `Response.aiter_raw()` methods.\n\nHere's an example using `Response.aiter_bytes()`:\n\n```python\nimport httpx\n\nasync def home():\n    async with httpx.AsyncClient() as client:\n        response = await client.get('https://www.example.com/')\n        for chunk in response.aiter_bytes():\n            # Process the chunk\n            pass\n\nhome()\n```\n\nOr, you can use the `stream=True` parameter when sending a request:\n\n```python\nimport httpx\n\nasync def home():\n    async with httpx.AsyncClient() as client:\n        response = await client.get('https://www.example.com/', stream=True)\n        for chunk in response.aiter_bytes():\n            # Process the chunk\n            pass\n\nhome()\n```\n\nNote that you should always call `Response.aclose()` when you're done with the response, as mentioned in the warning in [source 3]."
+        },
+        {
+          "question": "How do I stream a response?",
+          "status": "answered",
+          "first_token_ms": 2079,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "You can stream a response using the `.stream()` interface, which provides methods such as `.iter_bytes()`, `.iter_text()`, `.iter_lines()`, and `.iter_raw()` to access the response content.\n\n```pycon\nwith httpx.stream(\"GET\", \"https://www.example.com\") as r:\n    for data in r.iter_bytes():\n        print(data)\n```\n\nOr, for text responses:\n\n```pycon\nwith httpx.stream(\"GET\", \"https://www.example.com\") as r:\n    for text in r.iter_text():\n        print(text)\n```\n\nOr, for line-by-line text responses:\n\n```pycon\nwith httpx.stream(\"GET\", \"https://www.example.com\") as r:\n    for line in r.iter_lines():\n        print(line)\n```\n\nNote that the `.stream()` interface automatically closes the response when the stream block exits, so you don't need to call `.aclose()` explicitly. [1]"
+        },
+        {
+          "question": "How do I set a proxy?",
+          "status": "uncited",
+          "first_token_ms": 1462,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "To set a proxy, you can use the `proxy` parameter when initializing the HTTPX client or when making a request. For example:\n\n```python\nimport httpx\n\nhttpx.init(proxy='http://my-external-proxy.com:1234')\n```\n\nAlternatively, you can set environment variables `HTTP_PROXY`, `HTTPS_PROXY`, or `ALL_PROXY` to specify the proxy URL. For example:\n\n```bash\nexport HTTP_PROXY=http://my-external-proxy.com:1234\n```\n\nThen, you can make a request without specifying the proxy:\n\n```python\nimport httpx\n\nresponse = httpx.get('http://example.com')\n```"
+        },
+        {
+          "question": "Which exception is the base class for all HTTPX errors?",
+          "status": "answered",
+          "first_token_ms": 1,
+          "cached_from": "Which exception is the base class for all HTTPX errors?",
+          "wrong_hit": false,
+          "answer": "The base class for all HTTPX errors is `httpx.HTTPError`. [1]"
+        },
+        {
+          "question": "How do I post JSON data?",
+          "status": "answered",
+          "first_token_ms": 1081,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "To post JSON data, you can use the `.post` function with the `json` argument, like this:\n\n```pycon\n>>> r = httpx.post(\"https://httpbin.org/post\", json={'key': 'value'})\n>>> r\nhttpx.Response\n```\n\nThis will send a POST request with the JSON data in the request body. [1]"
+        },
+        {
+          "question": "How do I turn off SSL verification?",
+          "status": "uncited",
+          "first_token_ms": 170,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "You can disable SSL verification by passing `verify=False` when making an HTTPS request with `httpx`. \n\n```pycon\n>>> httpx.get(\"https://expired.badssl.com/\", verify=False)\n<Response [200 OK]>\n```"
+        },
+        {
+          "question": "How can I send requests with async and await?",
+          "status": "answered",
+          "first_token_ms": 413,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "To send requests with async and await, you should use the `response = await client.get(...)` style for all of the following:\n\n* `AsyncClient.get(url, ...)`\n* `AsyncClient.options(url, ...)`\n* `AsyncClient.head(url, ...)`\n* `AsyncClient.post(url, ...)`\n* `AsyncClient.put(url, ...)`\n* `AsyncClient.patch(url, ...)`\n* `AsyncClient.delete(url, ...)`\n* `AsyncClient.request(method, url, ...)`\n* `AsyncClient.send(request, ...)`\n\nHere's an example:\n\n```pycon\nasync with httpx.AsyncClient() as client:\n    r = await client.get('https://www.example.com/')\n    print(r.status_code)  # prints 200\n    print(r.text)  # prints the response text\n```\n\n[1] Async Support > Making Async requests"
+        },
+        {
+          "question": "After how many seconds does HTTPX time out by default?",
+          "status": "answered",
+          "first_token_ms": 1077,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "HTTPX times out by default after 5 seconds of network inactivity. [1]"
+        },
+        {
+          "question": "How do I not follow redirects?",
+          "status": "uncited",
+          "first_token_ms": 410,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "To not follow redirects, you can use the `follow_redirects=False` parameter when making a request. Here's an example:\n\n```python\nresponse = client.get(url, follow_redirects=False)\n```\n\nOr, you can instantiate a client with redirect following disabled by default:\n\n```python\nclient = httpx.Client(follow_redirects=False)\n```\n\nThis will prevent HTTPX from following redirects for the request."
+        },
+        {
+          "question": "How can I send a JSON body in a POST request?",
+          "status": "uncited",
+          "first_token_ms": 1638,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "You can send a JSON body in a POST request using the `.json()` argument in the `.post()` function. Here's an example:\n\n```python\nimport httpx\n\ndata = {'integer': 123, 'boolean': True, 'list': ['a', 'b', 'c']}\nr = httpx.post(\"https://httpbin.org/post\", json=data)\nprint(r.text)\n```\n\nThis will send a JSON body in the POST request."
+        },
+        {
+          "question": "What does HTTPX mean by event hooks?",
+          "status": "answered",
+          "first_token_ms": 1146,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "HTTPX refers to \"event hooks\" as a way to register client-wide functionality that is called every time a particular type of event takes place. [1]"
+        },
+        {
+          "question": "How do I use my own certificates for SSL verification?",
+          "status": "answered",
+          "first_token_ms": 1600,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "To use your own certificates for SSL verification, you can create an SSL context with the `load_cert_chain()` API, as shown in [2]. This will load the server key and certificate files when starting your local server, and then configure `httpx` to use the certificates stored in `client.pem` as shown in [1].\n\n```python\nctx = ssl.create_default_context(cafile=\"client.pem\")\nclient = httpx.Client(verify=ctx)\n```\n\nAlternatively, you can pass the `verify` parameter when instantiating the `Client()` instance, as shown in [3]. This will use the `certifi CA bundle` by default, but you can also pass an `SSL Context` instance to use a custom certificate store.\n\n```python\nimport certifi\nimport httpx\nimport ssl\n\nctx = ssl.create_default_context(cafile=certifi.where())\nclient = httpx.Client(verify=ctx)\n```"
+        },
+        {
+          "question": "Which exception is raised for a 500 status?",
+          "status": "refused",
+          "first_token_ms": 1781,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "I don't know. I couldn't find anything in the docs that answers this."
+        },
+        {
+          "question": "What does the connect timeout measure?",
+          "status": "answered",
+          "first_token_ms": 2875,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "The connect timeout measures the maximum amount of time to wait until a socket connection to the requested host is established. [2]"
+        },
+        {
+          "question": "How can I make requests without verifying the certificate?",
+          "status": "answered",
+          "first_token_ms": 1423,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "You can disable SSL verification by passing `verify=False` to the `httpx.Client` constructor:\n\n```python\nclient = httpx.Client(verify=False)\n```\n\nThis will allow requests to proceed without verifying the certificate, but be aware that this makes the connection insecure. [4]"
+        },
+        {
+          "question": "How do I follow redirects?",
+          "status": "uncited",
+          "first_token_ms": 1416,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "To follow redirects, you can use the `follow_redirects` parameter when making a request. Here's an example:\n\n```pycon\n>>> r = httpx.get('http://github.com/', follow_redirects=True)\n>>> r.url\nURL('https://github.com/')\n>>> r.status_code\n200\n>>> r.history\n[<Response [301 Moved Permanently]>]\n```\n\nAlternatively, you can instantiate a client with `follow_redirects` enabled by default:\n\n```pycon\nclient = httpx.Client(follow_redirects=True)\nr = client.get('http://github.com/')\n```\n\nNote that the `history` property of the response can be used to inspect any followed redirects."
+        },
+        {
+          "question": "What does the NO_PROXY variable do?",
+          "status": "answered",
+          "first_token_ms": 1174,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "The `NO_PROXY` variable is used to disable the proxy for specific URLs. It takes a comma-separated list of hostnames/urls as its value. When set, this variable will bypass the proxy for the specified URLs, allowing requests to be sent directly. [1]"
+        },
+        {
+          "question": "How do I make an async request?",
+          "status": "answered",
+          "first_token_ms": 1,
+          "cached_from": "How do I make an async request?",
+          "wrong_hit": false,
+          "answer": "To make an async request, you'll need an `AsyncClient`. Here's an example:\n\n```pycon\n>>> async with httpx.AsyncClient() as client:\n...     r = await client.get('https://www.example.com/')\n...\n>>> r\n<Response [200 OK]>\n```\n\nSource: Async Support > Making Async requests [1]"
+        },
+        {
+          "question": "How do I get JSON data?",
+          "status": "uncited",
+          "first_token_ms": 1098,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "To get JSON data, you can use the `.json()` method on the `Response` instance returned by the `httpx.get()` or `httpx.post()` function.\n\n```pycon\n>>> r = httpx.get('https://api.github.com/events')\n>>> r.json()\n[{u'repository': {u'open_issues': 0, u'url': 'https://github.com/...' ...  }}]\n```\n\nNote that if the response status code is not successful, the `.json()` method will raise an exception. You can use the `.raise_for_status()` method to raise an exception for unsuccessful status codes, or handle the exception manually."
+        },
+        {
+          "question": "How do I set a proxy password?",
+          "status": "uncited",
+          "first_token_ms": 3020,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "You can set a proxy password by including the username and password in the `userinfo` section of the proxy URL, like this:\n\n```python\nwith httpx.Client(proxy=\"http://username:password@localhost:8030\") as client:\n    ...\n```\n\nReplace `username` and `password` with your actual proxy credentials.\n\nAlternatively, you can set the proxy password using environment variables, such as `HTTP_PROXY` and `HTTPS_PROXY`, as shown in [source 2]."
+        },
+        {
+          "question": "How do I read a response in small pieces?",
+          "status": "uncited",
+          "first_token_ms": 3929,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "You can use the `iter_lines()` method to read the response in small pieces, line by line. This method returns an iterator over the response content, where each item is a line from the response.\n\n```py\nwith httpx.stream(\"GET\", \"https://www.example.com\") as r:\n    for line in r.iter_lines():\n        print(line)\n```\n\nThis will print each line of the response one by one, without loading the entire response into memory at once."
+        },
+        {
+          "question": "How do I follow redirects?",
+          "status": "uncited",
+          "first_token_ms": 326,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "To follow redirects, you can use the `follow_redirects` parameter when making a request. Here's an example:\n\n```pycon\n>>> r = httpx.get('http://github.com/', follow_redirects=True)\n>>> r.url\nURL('https://github.com/')\n>>> r.status_code\n200\n>>> r.history\n[<Response [301 Moved Permanently]>]\n```\n\nAlternatively, you can instantiate a client with `follow_redirects` enabled by default:\n\n```pycon\nclient = httpx.Client(follow_redirects=True)\nr = client.get('http://github.com/')\n```\n\nNote that the `history` property of the response can be used to inspect any followed redirects."
+        },
+        {
+          "question": "What are event hooks?",
+          "status": "answered",
+          "first_token_ms": 1,
+          "cached_from": "What are event hooks?",
+          "wrong_hit": false,
+          "answer": "Event hooks are a feature in HTTPX that allow you to register functions to be called at specific points during the HTTP request and response lifecycle. These functions can be used to install client-wide functionality such as logging, monitoring, or tracing. [1]"
+        },
+        {
+          "question": "What do I need to do to make requests over HTTP/2?",
+          "status": "uncited",
+          "first_token_ms": 1926,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "To make requests over HTTP/2, you need to install the optional HTTP/2 dependencies and instantiate a client with HTTP/2 support enabled. You can do this by installing the `httpx[http2]` package and then creating an `httpx.AsyncClient` instance with `http2=True`.\n\n```python\n$ pip install httpx[http2]\nclient = httpx.AsyncClient(http2=True)\n```\n\nAlternatively, you can use the `httpx.AsyncClient` class as a context manager to ensure that all HTTP connections are nicely scoped and will be closed once the context block is exited.\n\n```python\nasync with httpx.AsyncClient(http2=True) as client:\n    ...\n```"
+        },
+        {
+          "question": "What is the connect timeout?",
+          "status": "answered",
+          "first_token_ms": 1,
+          "cached_from": "What is the connect timeout?",
+          "wrong_hit": false,
+          "answer": "The connect timeout is the maximum amount of time to wait until a socket connection to the requested host is established. If HTTPX is unable to connect within this time frame, a `ConnectTimeout` exception is raised. [1]"
+        },
+        {
+          "question": "How do I set a proxy?",
+          "status": "uncited",
+          "first_token_ms": 340,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "To set a proxy, you can use the `proxy` parameter when initializing the HTTPX client or when making a request. For example:\n\n```python\nimport httpx\n\nhttpx.init(proxy='http://my-external-proxy.com:1234')\n```\n\nAlternatively, you can set environment variables `HTTP_PROXY`, `HTTPS_PROXY`, or `ALL_PROXY` to specify the proxy URL. For example:\n\n```bash\nexport HTTP_PROXY=http://my-external-proxy.com:1234\n```\n\nThen, you can make a request without specifying the proxy:\n\n```python\nimport httpx\n\nresponse = httpx.get('http://example.com')\n```"
+        },
+        {
+          "question": "What is NO_PROXY used for?",
+          "status": "answered",
+          "first_token_ms": 1391,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "`NO_PROXY` is used to disable the proxy for specific URLs. It takes a comma-separated list of hostnames/urls as its value. [3]"
+        },
+        {
+          "question": "What does the NO_PROXY variable do?",
+          "status": "answered",
+          "first_token_ms": 1,
+          "cached_from": "What does the NO_PROXY variable do?",
+          "wrong_hit": false,
+          "answer": "The `NO_PROXY` variable is used to disable the proxy for specific URLs. It takes a comma-separated list of hostnames/urls as its value. When set, this variable will bypass the proxy for the specified URLs, allowing requests to be sent directly. [1]"
+        },
+        {
+          "question": "What does the HTTP_PROXY variable do?",
+          "status": "answered",
+          "first_token_ms": 1163,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "The `HTTP_PROXY` environment variable sets the proxy to be used for `http` requests. It specifies a URL to a proxy that will be used to forward `http` requests. [1]"
+        },
+        {
+          "question": "How do I know if HTTP/2 was used?",
+          "status": "answered",
+          "first_token_ms": 1522,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "You can determine which version of the HTTP protocol was used by examining the `.http_version` property on the response. [1] \n\n```python\nclient = httpx.AsyncClient(http2=True)\nresponse = await client.get(...)\nprint(response.http_version)  # \"HTTP/1.0\", \"HTTP/1.1\", or \"HTTP/2\".\n```"
+        },
+        {
+          "question": "How do I post JSON data?",
+          "status": "answered",
+          "first_token_ms": 1,
+          "cached_from": "How do I post JSON data?",
+          "wrong_hit": false,
+          "answer": "To post JSON data, you can use the `.post` function with the `json` argument, like this:\n\n```pycon\n>>> r = httpx.post(\"https://httpbin.org/post\", json={'key': 'value'})\n>>> r\nhttpx.Response\n```\n\nThis will send a POST request with the JSON data in the request body. [1]"
+        },
+        {
+          "question": "How do I use HTTP/2?",
+          "status": "uncited",
+          "first_token_ms": 220,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "To use HTTP/2, you need to enable it on the client. This can be done by installing the optional HTTP/2 dependencies and instantiating a client with `http2=True`. \n\n```python\n$ pip install httpx[http2]\nclient = httpx.AsyncClient(http2=True)\n```\n\nAlternatively, you can use a context manager to ensure that all HTTP connections are nicely scoped:\n\n```python\nasync with httpx.AsyncClient(http2=True) as client:\n    ...\n```"
+        },
+        {
+          "question": "How do I stream a response?",
+          "status": "answered",
+          "first_token_ms": 1,
+          "cached_from": "How do I stream a response?",
+          "wrong_hit": false,
+          "answer": "You can stream a response using the `.stream()` interface, which provides methods such as `.iter_bytes()`, `.iter_text()`, `.iter_lines()`, and `.iter_raw()` to access the response content.\n\n```pycon\nwith httpx.stream(\"GET\", \"https://www.example.com\") as r:\n    for data in r.iter_bytes():\n        print(data)\n```\n\nOr, for text responses:\n\n```pycon\nwith httpx.stream(\"GET\", \"https://www.example.com\") as r:\n    for text in r.iter_text():\n        print(text)\n```\n\nOr, for line-by-line text responses:\n\n```pycon\nwith httpx.stream(\"GET\", \"https://www.example.com\") as r:\n    for line in r.iter_lines():\n        print(line)\n```\n\nNote that the `.stream()` interface automatically closes the response when the stream block exits, so you don't need to call `.aclose()` explicitly. [1]"
+        },
+        {
+          "question": "What is the default timeout in HTTPX?",
+          "status": "answered",
+          "first_token_ms": 1,
+          "cached_from": "What is the default timeout in HTTPX?",
+          "wrong_hit": false,
+          "answer": "The default timeout in HTTPX is 5 seconds. [1]"
+        }
+      ]
+    },
+    "semantic": {
+      "model_calls": 31,
+      "hits": 17,
+      "wrong_hits": 3,
+      "median_first_token_ms_hits": 23,
+      "median_first_token_ms_misses": 1394,
+      "median_first_token_ms_all": 1060.0,
+      "by_status": {
+        "uncited": 15,
+        "answered": 30,
+        "refused": 1
+      },
+      "rows": [
+        {
+          "question": "What do I set so that redirects are followed?",
+          "status": "uncited",
+          "first_token_ms": 1372,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "To follow redirects, you need to set the `follow_redirects` parameter to `True` when making a request. This can be done when creating a client instance with `follow_redirects=True` or when making a request with `follow_redirects=True`. \n\nExample:\n```python\nresponse = client.get(url, follow_redirects=True)\n```\nor\n```python\nclient = httpx.Client(follow_redirects=True)\n```"
+        },
+        {
+          "question": "What is the default timeout in HTTPX?",
+          "status": "answered",
+          "first_token_ms": 897,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "The default timeout in HTTPX is 5 seconds. [1]"
+        },
+        {
+          "question": "Which exception is the base class for all HTTPX errors?",
+          "status": "answered",
+          "first_token_ms": 1935,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "The base class for all HTTPX errors is `httpx.HTTPError`. [1]"
+        },
+        {
+          "question": "How do I make an async request?",
+          "status": "answered",
+          "first_token_ms": 1131,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "To make an async request, you'll need an `AsyncClient`. Here's an example:\n\n```pycon\n>>> async with httpx.AsyncClient() as client:\n...     r = await client.get('https://www.example.com/')\n...\n>>> r\n<Response [200 OK]>\n```\n\nSource: Async Support > Making Async requests [1]"
+        },
+        {
+          "question": "how do i use http/2",
+          "status": "uncited",
+          "first_token_ms": 1762,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "To use HTTP/2, you need to enable it on the client. This can be done by installing the optional HTTP/2 dependencies and instantiating a client with `http2=True`. \n\n```python\n$ pip install httpx[http2]\n```\n\n```python\nclient = httpx.AsyncClient(http2=True)\n```\n\nOr, you can use a context manager to ensure that all HTTP connections are nicely scoped:\n\n```python\nasync with httpx.AsyncClient(http2=True) as client:\n    ...\n```"
+        },
+        {
+          "question": "How can I send my requests through a proxy?",
+          "status": "uncited",
+          "first_token_ms": 1394,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "To send requests through a proxy, you can set the `HTTP_PROXY`, `HTTPS_PROXY`, or `ALL_PROXY` environment variable to the URL of your proxy server. For example:\n\n```bash\nexport HTTP_PROXY=http://my-external-proxy.com:1234\n```\n\nThen, when making an HTTP request, you can use the `httpx` library with the `trust_env=False` parameter to use the proxy:\n\n```bash\npython -c \"import httpx; httpx.get('http://example.com', trust_env=False)\"\n```\n\nAlternatively, you can use the `mounts` dictionary to define a transport that routes requests through a proxy by default, except for specific URLs. For example:\n\n```python\nmounts = {\n    \"all://\": httpx.HTTPTransport(proxy=\"http://localhost:8031\"),\n    \"all://example.com\": None,\n}\n```\n\nThis way, requests to `example.com` will be sent directly, bypassing the proxy."
+        },
+        {
+          "question": "What is the connect timeout?",
+          "status": "answered",
+          "first_token_ms": 1344,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "The connect timeout is the maximum amount of time to wait until a socket connection to the requested host is established. If HTTPX is unable to connect within this time frame, a `ConnectTimeout` exception is raised. [1]"
+        },
+        {
+          "question": "How do I remove the default timeout in HTTPX?",
+          "status": "answered",
+          "first_token_ms": 32,
+          "cached_from": "What is the default timeout in HTTPX?",
+          "wrong_hit": true,
+          "answer": "The default timeout in HTTPX is 5 seconds. [1]"
+        },
+        {
+          "question": "What are event hooks?",
+          "status": "answered",
+          "first_token_ms": 1524,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "Event hooks are a feature in HTTPX that allow you to register functions to be called at specific points during the HTTP request and response lifecycle. These functions can be used to install client-wide functionality such as logging, monitoring, or tracing. [1]"
+        },
+        {
+          "question": "What is the read timeout?",
+          "status": "answered",
+          "first_token_ms": 1127,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "The read timeout is specified by the `read` timeout value in the `extensions` dictionary. [2]"
+        },
+        {
+          "question": "What can I catch to handle every HTTPX error?",
+          "status": "answered",
+          "first_token_ms": 47,
+          "cached_from": "Which exception is the base class for all HTTPX errors?",
+          "wrong_hit": false,
+          "answer": "The base class for all HTTPX errors is `httpx.HTTPError`. [1]"
+        },
+        {
+          "question": "How do I turn off SSL verification?",
+          "status": "uncited",
+          "first_token_ms": 1720,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "You can disable SSL verification by passing `verify=False` when making an HTTPS request with `httpx`. \n\n```pycon\n>>> httpx.get(\"https://expired.badssl.com/\", verify=False)\n<Response [200 OK]>\n```"
+        },
+        {
+          "question": "How do I stream a response in async code?",
+          "status": "uncited",
+          "first_token_ms": 1077,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "To stream a response in async code, you can use the `Response.aiter_bytes()`, `Response.aiter_text()`, `Response.aiter_lines()`, or `Response.aiter_raw()` methods.\n\nHere's an example using `Response.aiter_bytes()`:\n\n```python\nimport httpx\n\nasync def home():\n    async with httpx.AsyncClient() as client:\n        response = await client.get('https://www.example.com/')\n        for chunk in response.aiter_bytes():\n            # Process the chunk\n            pass\n\nhome()\n```\n\nOr, you can use the `stream=True` parameter when sending a request:\n\n```python\nimport httpx\n\nasync def home():\n    async with httpx.AsyncClient() as client:\n        response = await client.get('https://www.example.com/', stream=True)\n        for chunk in response.aiter_bytes():\n            # Process the chunk\n            pass\n\nhome()\n```\n\nNote that you should always call `Response.aclose()` when you're done with the response, as mentioned in the warning in [source 3]."
+        },
+        {
+          "question": "How do I stream a response?",
+          "status": "answered",
+          "first_token_ms": 1844,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "You can stream a response using the `.stream()` interface, which provides methods such as `.iter_bytes()`, `.iter_text()`, `.iter_lines()`, and `.iter_raw()` to access the response content.\n\n```pycon\nwith httpx.stream(\"GET\", \"https://www.example.com\") as r:\n    for data in r.iter_bytes():\n        print(data)\n```\n\nOr, for text responses:\n\n```pycon\nwith httpx.stream(\"GET\", \"https://www.example.com\") as r:\n    for text in r.iter_text():\n        print(text)\n```\n\nOr, for line-by-line text responses:\n\n```pycon\nwith httpx.stream(\"GET\", \"https://www.example.com\") as r:\n    for line in r.iter_lines():\n        print(line)\n```\n\nNote that the `.stream()` interface automatically closes the response when the stream block exits, so you don't need to call `.aclose()` explicitly. [1]"
+        },
+        {
+          "question": "How do I set a proxy?",
+          "status": "uncited",
+          "first_token_ms": 1440,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "To set a proxy, you can use the `proxy` parameter when initializing the HTTPX client or when making a request. For example:\n\n```python\nimport httpx\n\nhttpx.init(proxy='http://my-external-proxy.com:1234')\n```\n\nAlternatively, you can set environment variables `HTTP_PROXY`, `HTTPS_PROXY`, or `ALL_PROXY` to specify the proxy URL. For example:\n\n```bash\nexport HTTP_PROXY=http://my-external-proxy.com:1234\n```\n\nThen, you can make a request without specifying the proxy:\n\n```python\nimport httpx\n\nresponse = httpx.get('http://example.com')\n```"
+        },
+        {
+          "question": "Which exception is the base class for all HTTPX errors?",
+          "status": "answered",
+          "first_token_ms": 31,
+          "cached_from": "Which exception is the base class for all HTTPX errors?",
+          "wrong_hit": false,
+          "answer": "The base class for all HTTPX errors is `httpx.HTTPError`. [1]"
+        },
+        {
+          "question": "How do I post JSON data?",
+          "status": "answered",
+          "first_token_ms": 1043,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "To post JSON data, you can use the `.post` function with the `json` argument, like this:\n\n```pycon\n>>> r = httpx.post(\"https://httpbin.org/post\", json={'key': 'value'})\n>>> r\nhttpx.Response\n```\n\nThis will send a POST request with the JSON data in the request body. [1]"
+        },
+        {
+          "question": "How do I turn off SSL verification?",
+          "status": "uncited",
+          "first_token_ms": 180,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "You can disable SSL verification by passing `verify=False` when making an HTTPS request with `httpx`. \n\n```pycon\n>>> httpx.get(\"https://expired.badssl.com/\", verify=False)\n<Response [200 OK]>\n```"
+        },
+        {
+          "question": "How can I send requests with async and await?",
+          "status": "answered",
+          "first_token_ms": 24,
+          "cached_from": "How do I make an async request?",
+          "wrong_hit": false,
+          "answer": "To make an async request, you'll need an `AsyncClient`. Here's an example:\n\n```pycon\n>>> async with httpx.AsyncClient() as client:\n...     r = await client.get('https://www.example.com/')\n...\n>>> r\n<Response [200 OK]>\n```\n\nSource: Async Support > Making Async requests [1]"
+        },
+        {
+          "question": "After how many seconds does HTTPX time out by default?",
+          "status": "answered",
+          "first_token_ms": 6,
+          "cached_from": "What is the default timeout in HTTPX?",
+          "wrong_hit": false,
+          "answer": "The default timeout in HTTPX is 5 seconds. [1]"
+        },
+        {
+          "question": "How do I not follow redirects?",
+          "status": "uncited",
+          "first_token_ms": 394,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "To not follow redirects, you can use the `follow_redirects=False` parameter when making a request. Here's an example:\n\n```python\nresponse = client.get(url, follow_redirects=False)\n```\n\nOr, you can instantiate a client with redirect following disabled by default:\n\n```python\nclient = httpx.Client(follow_redirects=False)\n```\n\nThis will prevent HTTPX from following redirects for the request."
+        },
+        {
+          "question": "How can I send a JSON body in a POST request?",
+          "status": "uncited",
+          "first_token_ms": 1645,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "You can send a JSON body in a POST request using the `.json()` argument in the `.post()` function. Here's an example:\n\n```python\nimport httpx\n\ndata = {'integer': 123, 'boolean': True, 'list': ['a', 'b', 'c']}\nr = httpx.post(\"https://httpbin.org/post\", json=data)\nprint(r.text)\n```\n\nThis will send a JSON body in the POST request."
+        },
+        {
+          "question": "What does HTTPX mean by event hooks?",
+          "status": "answered",
+          "first_token_ms": 38,
+          "cached_from": "What are event hooks?",
+          "wrong_hit": false,
+          "answer": "Event hooks are a feature in HTTPX that allow you to register functions to be called at specific points during the HTTP request and response lifecycle. These functions can be used to install client-wide functionality such as logging, monitoring, or tracing. [1]"
+        },
+        {
+          "question": "How do I use my own certificates for SSL verification?",
+          "status": "answered",
+          "first_token_ms": 1567,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "To use your own certificates for SSL verification, you can create an SSL context with the `load_cert_chain()` API, as shown in [2]. This will load the server key and certificate files when starting your local server, and then configure `httpx` to use the certificates stored in `client.pem` as shown in [1].\n\n```python\nctx = ssl.create_default_context(cafile=\"client.pem\")\nclient = httpx.Client(verify=ctx)\n```\n\nAlternatively, you can pass the `verify` parameter when instantiating the `Client()` instance, as shown in [3]. This will use the `certifi CA bundle` by default, but you can also pass an `SSL Context` instance to use a custom certificate store.\n\n```python\nimport certifi\nimport httpx\nimport ssl\n\nctx = ssl.create_default_context(cafile=certifi.where())\nclient = httpx.Client(verify=ctx)\n```"
+        },
+        {
+          "question": "Which exception is raised for a 500 status?",
+          "status": "refused",
+          "first_token_ms": 1848,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "I don't know. I couldn't find anything in the docs that answers this."
+        },
+        {
+          "question": "What does the connect timeout measure?",
+          "status": "answered",
+          "first_token_ms": 35,
+          "cached_from": "What is the connect timeout?",
+          "wrong_hit": false,
+          "answer": "The connect timeout is the maximum amount of time to wait until a socket connection to the requested host is established. If HTTPX is unable to connect within this time frame, a `ConnectTimeout` exception is raised. [1]"
+        },
+        {
+          "question": "How can I make requests without verifying the certificate?",
+          "status": "answered",
+          "first_token_ms": 1379,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "You can disable SSL verification by passing `verify=False` to the `httpx.Client` constructor:\n\n```python\nclient = httpx.Client(verify=False)\n```\n\nThis will allow requests to proceed without verifying the certificate, but be aware that this makes the connection insecure. [4]"
+        },
+        {
+          "question": "How do I follow redirects?",
+          "status": "uncited",
+          "first_token_ms": 1324,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "To follow redirects, you can use the `follow_redirects` parameter when making a request. Here's an example:\n\n```pycon\n>>> r = httpx.get('http://github.com/', follow_redirects=True)\n>>> r.url\nURL('https://github.com/')\n>>> r.status_code\n200\n>>> r.history\n[<Response [301 Moved Permanently]>]\n```\n\nAlternatively, you can instantiate a client with `follow_redirects` enabled by default:\n\n```pycon\nclient = httpx.Client(follow_redirects=True)\nr = client.get('http://github.com/')\n```\n\nNote that the `history` property of the response can be used to inspect any followed redirects."
+        },
+        {
+          "question": "What does the NO_PROXY variable do?",
+          "status": "answered",
+          "first_token_ms": 1395,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "The `NO_PROXY` variable is used to disable the proxy for specific URLs. It takes a comma-separated list of hostnames/urls as its value. When set, this variable will bypass the proxy for the specified URLs, allowing requests to be sent directly. [1]"
+        },
+        {
+          "question": "How do I make an async request?",
+          "status": "answered",
+          "first_token_ms": 23,
+          "cached_from": "How do I make an async request?",
+          "wrong_hit": false,
+          "answer": "To make an async request, you'll need an `AsyncClient`. Here's an example:\n\n```pycon\n>>> async with httpx.AsyncClient() as client:\n...     r = await client.get('https://www.example.com/')\n...\n>>> r\n<Response [200 OK]>\n```\n\nSource: Async Support > Making Async requests [1]"
+        },
+        {
+          "question": "How do I get JSON data?",
+          "status": "answered",
+          "first_token_ms": 6,
+          "cached_from": "How do I post JSON data?",
+          "wrong_hit": true,
+          "answer": "To post JSON data, you can use the `.post` function with the `json` argument, like this:\n\n```pycon\n>>> r = httpx.post(\"https://httpbin.org/post\", json={'key': 'value'})\n>>> r\nhttpx.Response\n```\n\nThis will send a POST request with the JSON data in the request body. [1]"
+        },
+        {
+          "question": "How do I set a proxy password?",
+          "status": "uncited",
+          "first_token_ms": 2988,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "You can set a proxy password by including the username and password in the `userinfo` section of the proxy URL, like this:\n\n```python\nwith httpx.Client(proxy=\"http://username:password@localhost:8030\") as client:\n    ...\n```\n\nReplace `username` and `password` with your actual proxy credentials.\n\nAlternatively, you can set the proxy password using environment variables, such as `HTTP_PROXY` and `HTTPS_PROXY`, as shown in [source 2]."
+        },
+        {
+          "question": "How do I read a response in small pieces?",
+          "status": "uncited",
+          "first_token_ms": 3884,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "You can use the `iter_lines()` method to read the response in small pieces, line by line. This method returns an iterator over the response content, where each item is a line from the response.\n\n```py\nwith httpx.stream(\"GET\", \"https://www.example.com\") as r:\n    for line in r.iter_lines():\n        print(line)\n```\n\nThis will print each line of the response one by one, without loading the entire response into memory at once."
+        },
+        {
+          "question": "How do I follow redirects?",
+          "status": "uncited",
+          "first_token_ms": 448,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "To follow redirects, you can use the `follow_redirects` parameter when making a request. Here's an example:\n\n```pycon\n>>> r = httpx.get('http://github.com/', follow_redirects=True)\n>>> r.url\nURL('https://github.com/')\n>>> r.status_code\n200\n>>> r.history\n[<Response [301 Moved Permanently]>]\n```\n\nAlternatively, you can instantiate a client with `follow_redirects` enabled by default:\n\n```pycon\nclient = httpx.Client(follow_redirects=True)\nr = client.get('http://github.com/')\n```\n\nNote that the `history` property of the response can be used to inspect any followed redirects."
+        },
+        {
+          "question": "What are event hooks?",
+          "status": "answered",
+          "first_token_ms": 244,
+          "cached_from": "What are event hooks?",
+          "wrong_hit": false,
+          "answer": "Event hooks are a feature in HTTPX that allow you to register functions to be called at specific points during the HTTP request and response lifecycle. These functions can be used to install client-wide functionality such as logging, monitoring, or tracing. [1]"
+        },
+        {
+          "question": "What do I need to do to make requests over HTTP/2?",
+          "status": "uncited",
+          "first_token_ms": 1556,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "To make requests over HTTP/2, you need to install the optional HTTP/2 dependencies and instantiate a client with HTTP/2 support enabled. You can do this by installing the `httpx[http2]` package and then creating an `httpx.AsyncClient` instance with `http2=True`.\n\n```python\n$ pip install httpx[http2]\nclient = httpx.AsyncClient(http2=True)\n```\n\nAlternatively, you can use the `httpx.AsyncClient` class as a context manager to ensure that all HTTP connections are nicely scoped and will be closed once the context block is exited.\n\n```python\nasync with httpx.AsyncClient(http2=True) as client:\n    ...\n```"
+        },
+        {
+          "question": "What is the connect timeout?",
+          "status": "answered",
+          "first_token_ms": 21,
+          "cached_from": "What is the connect timeout?",
+          "wrong_hit": false,
+          "answer": "The connect timeout is the maximum amount of time to wait until a socket connection to the requested host is established. If HTTPX is unable to connect within this time frame, a `ConnectTimeout` exception is raised. [1]"
+        },
+        {
+          "question": "How do I set a proxy?",
+          "status": "uncited",
+          "first_token_ms": 160,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "To set a proxy, you can use the `proxy` parameter when initializing the HTTPX client or when making a request. For example:\n\n```python\nimport httpx\n\nhttpx.init(proxy='http://my-external-proxy.com:1234')\n```\n\nAlternatively, you can set environment variables `HTTP_PROXY`, `HTTPS_PROXY`, or `ALL_PROXY` to specify the proxy URL. For example:\n\n```bash\nexport HTTP_PROXY=http://my-external-proxy.com:1234\n```\n\nThen, you can make a request without specifying the proxy:\n\n```python\nimport httpx\n\nresponse = httpx.get('http://example.com')\n```"
+        },
+        {
+          "question": "What is NO_PROXY used for?",
+          "status": "answered",
+          "first_token_ms": 23,
+          "cached_from": "What does the NO_PROXY variable do?",
+          "wrong_hit": false,
+          "answer": "The `NO_PROXY` variable is used to disable the proxy for specific URLs. It takes a comma-separated list of hostnames/urls as its value. When set, this variable will bypass the proxy for the specified URLs, allowing requests to be sent directly. [1]"
+        },
+        {
+          "question": "What does the NO_PROXY variable do?",
+          "status": "answered",
+          "first_token_ms": 6,
+          "cached_from": "What does the NO_PROXY variable do?",
+          "wrong_hit": false,
+          "answer": "The `NO_PROXY` variable is used to disable the proxy for specific URLs. It takes a comma-separated list of hostnames/urls as its value. When set, this variable will bypass the proxy for the specified URLs, allowing requests to be sent directly. [1]"
+        },
+        {
+          "question": "What does the HTTP_PROXY variable do?",
+          "status": "answered",
+          "first_token_ms": 1345,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "The `HTTP_PROXY` environment variable sets the proxy to be used for `http` requests. It specifies a URL to a proxy that will be used to forward `http` requests. [1]"
+        },
+        {
+          "question": "How do I know if HTTP/2 was used?",
+          "status": "answered",
+          "first_token_ms": 1527,
+          "cached_from": null,
+          "wrong_hit": false,
+          "answer": "You can determine which version of the HTTP protocol was used by examining the `.http_version` property on the response. [1] \n\n```python\nclient = httpx.AsyncClient(http2=True)\nresponse = await client.get(...)\nprint(response.http_version)  # \"HTTP/1.0\", \"HTTP/1.1\", or \"HTTP/2\".\n```"
+        },
+        {
+          "question": "How do I post JSON data?",
+          "status": "answered",
+          "first_token_ms": 22,
+          "cached_from": "How do I post JSON data?",
+          "wrong_hit": false,
+          "answer": "To post JSON data, you can use the `.post` function with the `json` argument, like this:\n\n```pycon\n>>> r = httpx.post(\"https://httpbin.org/post\", json={'key': 'value'})\n>>> r\nhttpx.Response\n```\n\nThis will send a POST request with the JSON data in the request body. [1]"
+        },
+        {
+          "question": "How do I use HTTP/2?",
+          "status": "answered",
+          "first_token_ms": 6,
+          "cached_from": "How do I know if HTTP/2 was used?",
+          "wrong_hit": true,
+          "answer": "You can determine which version of the HTTP protocol was used by examining the `.http_version` property on the response. [1] \n\n```python\nclient = httpx.AsyncClient(http2=True)\nresponse = await client.get(...)\nprint(response.http_version)  # \"HTTP/1.0\", \"HTTP/1.1\", or \"HTTP/2\".\n```"
+        },
+        {
+          "question": "How do I stream a response?",
+          "status": "answered",
+          "first_token_ms": 5,
+          "cached_from": "How do I stream a response?",
+          "wrong_hit": false,
+          "answer": "You can stream a response using the `.stream()` interface, which provides methods such as `.iter_bytes()`, `.iter_text()`, `.iter_lines()`, and `.iter_raw()` to access the response content.\n\n```pycon\nwith httpx.stream(\"GET\", \"https://www.example.com\") as r:\n    for data in r.iter_bytes():\n        print(data)\n```\n\nOr, for text responses:\n\n```pycon\nwith httpx.stream(\"GET\", \"https://www.example.com\") as r:\n    for text in r.iter_text():\n        print(text)\n```\n\nOr, for line-by-line text responses:\n\n```pycon\nwith httpx.stream(\"GET\", \"https://www.example.com\") as r:\n    for line in r.iter_lines():\n        print(line)\n```\n\nNote that the `.stream()` interface automatically closes the response when the stream block exits, so you don't need to call `.aclose()` explicitly. [1]"
+        },
+        {
+          "question": "What is the default timeout in HTTPX?",
+          "status": "answered",
+          "first_token_ms": 6,
+          "cached_from": "What is the default timeout in HTTPX?",
+          "wrong_hit": false,
+          "answer": "The default timeout in HTTPX is 5 seconds. [1]"
+        }
+      ]
+    }
+  }
+}

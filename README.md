@@ -131,6 +131,72 @@ The threshold was chosen on 56 other questions. The 44 test questions were writt
 the change and nothing was adjusted after seeing the results. Every answer is in
 [`eval/results.json`](eval/results.json).
 
+## Saved answers: why only exact repeats
+
+A semantic cache gives a saved answer when a new question *means* the same as an old one. It is fast,
+and it can be wrong in a way that is hard to see. This is a real example from the test below:
+
+> **How do I remove the default timeout in HTTPX?**
+> The default timeout in HTTPX is 5 seconds. [1]
+
+The saved answer belongs to "What is the default timeout in HTTPX?". It has a source, so nothing
+looks wrong. Without the cache, the app gave the right answer: `timeout=None`.
+
+I compared six ways to decide if two questions are the same, on 52 new pairs of questions. In 22
+pairs one answer is right for both. In 30 pairs it is not (on/off, sync/async, PUT/DELETE).
+
+| Give the saved answer if the questions... | Correct hits (of 22) | Missed (of 22) | **Wrong hits (of 30)** |
+|---|---|---|---|
+| **are the same text, ignoring case, spaces and the final "?"** | 0 | 22 | **0** |
+| are similar (0.99 or more) | 0 | 22 | **0** |
+| are similar (0.99) and find the same best source | 0 | 22 | **0** |
+| are similar (0.78) and have the same important words | 8 | 14 | **8** |
+| are similar (0.70) and the model says one answer fits both | 2 | 20 | **0** |
+| are similar (0.70), same important words, and the model agrees | 0 | 22 | **0** |
+
+Each number in brackets is the lowest similarity with no wrong hit on 36 other pairs.
+
+**Similarity alone does not work here.** The median similarity is 0.87 in both groups. "Turn SSL
+verification off" and "turn SSL verification on" score 0.94, as high as the best of the 22 good pairs.
+With a limit of 0.85, similarity alone gives 12 correct hits and 16 wrong ones.
+
+**The word check looked safe and was not.** It had 0 wrong hits on the 36 pairs used to build it, and
+8 on the new ones. A list only catches the opposites that somebody thought of.
+
+So the app only reuses answers for **exact repeats**. The table shows 0 hits for that because every
+pair uses different words. The semantic mode (the word check) is there to try, and it is off.
+
+**In the real app** (46 made-up questions, with repeats on purpose)
+
+| | Off | **Exact (default)** | Semantic |
+|---|---|---|---|
+| Model calls | 49 | **41** | 31 |
+| Saved answers given | 0 | **8** | 17 |
+| Of those, for another question | 0 | **0** | 3 |
+| First word, saved answer (median) | | **1 ms** | 23 ms |
+| First word, new answer (median) | 1.2 s | **1.3 s** | 1.4 s |
+
+Set `DOCS_CHAT_CACHE` to `off`, `exact` or `semantic`. A vote down removes the saved answer. New docs,
+another model or another prompt make old answers invalid.
+
+**Limits**
+
+- An AI agent wrote the pairs, the word list and the questions. The number of hits says nothing about
+  real readers.
+- Each pair was tested alone. A full cache has more saved questions, so more chances to be wrong.
+- The model check used one prompt and the same small model. A bigger model may do better.
+- Only answers with a source are saved. The model often forgets to cite, so 4 of the 12 exact repeats in the
+  46 questions still needed the model.
+- A wrong answer from the model is also repeated, until somebody votes it down. The model may then
+  write the same answer again.
+- The cache keeps the 500 newest answers. They stay on disk, like the question log.
+- The first question after a restart still waits for the models to load, even if its answer is saved.
+- If you download a new version of a model with the same name, delete `.data/answers.db`.
+
+The pairs and every result are in [`eval/cache_pairs_results.json`](eval/cache_pairs_results.json) and
+[`eval/cache_stream_results.json`](eval/cache_stream_results.json). The evaluation in "Does it work?"
+does not use the cache.
+
 ## How it works
 
 ```mermaid
@@ -193,6 +259,8 @@ providers need their package installed. Only `llama3.2:3b` has been tested.
 cd backend && uv run pytest              # fast, no models needed
 cd frontend && npm test
 cd backend && uv run python ../eval/run.py   # the evaluation, needs Ollama (a few minutes)
+cd backend && uv run python ../eval/cache_pairs.py    # wrong hits of each cache rule
+cd backend && uv run python ../eval/cache_stream.py   # the app with the cache off and on
 ```
 
 The explainer is code too: [`video/index.html`](video/index.html), rendered with

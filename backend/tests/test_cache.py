@@ -112,13 +112,16 @@ def test_a_new_fingerprint_ignores_old_answers(answers):
 
 
 def test_the_fingerprint_changes_with_the_docs_the_model_and_the_prompt(monkeypatch):
-    def chat(text="A", min_score=0.5):
-        documents = [Document(page_content=text, metadata={"file": "a.md"})]
+    def chat(text="A", min_score=0.5, metadata=None):
+        metadata = metadata or {"file": "a.md", "section": "A"}
+        documents = [Document(page_content=text, metadata=metadata)]
         retriever = SimpleNamespace(documents=documents)
         return SimpleNamespace(retriever=retriever, min_score=min_score, top_k=4)
 
     before = fingerprint(chat(), "llama")
     assert fingerprint(chat(), "llama") == before
+    # Chroma changes the order of the keys after a restart. That is not a change in the docs.
+    assert fingerprint(chat(metadata={"section": "A", "file": "a.md"}), "llama") == before
     assert fingerprint(chat(text="B"), "llama") != before
     assert fingerprint(chat(min_score=0.6), "llama") != before
     assert fingerprint(chat(), "qwen") != before

@@ -73,7 +73,8 @@ def fingerprint(chat: DocsChat, model_name: str) -> str:
         chat.top_k,
         [[d.page_content, d.metadata] for d in chat.retriever.documents],
     ]
-    return hashlib.sha256(json.dumps(parts).encode()).hexdigest()
+    # sort_keys: Chroma returns the metadata keys in another order after every restart.
+    return hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()
 
 
 class AnswerCache:

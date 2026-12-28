@@ -89,6 +89,7 @@ two different ways of asking the same thing do not.
 The sources in the log are the exact text the model was shown. `chat.py` sends them in a separate
 `retrieved` event, also when the question is refused before the answer. `api.py` keeps that event for
 the log and never sends it to the browser. The insights page does not get answers or sources either.
+The median time on that page includes saved answers (step 10), because that is what readers see.
 
 An older database has no columns for this. `QuestionLog` looks at the columns when it opens the
 file and adds the missing ones. Old rows stay, with empty values.
@@ -113,6 +114,34 @@ Neither command replaces a file, because that file may hold a person's review.
 part of the page with its own CSS, so the website and the widget cannot break each other's styles.
 Browsers block calls to other websites by default, so the server lists who may call it (CORS).
 
+## 10. Reuse a saved answer (`cache.py`)
+
+`CachedChat` has the same `stream` method as `DocsChat`, so `api.py` does not know which one it has. It
+looks for a saved answer first. If there is none, it calls the real service, passes the events on, and
+saves them if the final status is `answered`. Refused, uncited, failed and stopped answers are not saved.
+
+**On a hit** the browser gets the same events as the first time. The `retrieved` event also says which
+question the answer came from. `api.py` writes that in the `cached_from` column of the log, so a person
+can look for wrong hits. `cases.py` skips a row if the answer came from a different question, because
+its sources were found for that other question.
+
+**When is a saved answer old?** Each row has a fingerprint: a hash of the docs, the model name, the
+prompts and the search settings. If one of them changes, the fingerprint changes and the old rows do not
+match any more. Nobody has to remember to empty the cache. The app reads the docs when it starts, so
+restart it after a new ingest.
+
+A bug here only appeared when the real app was restarted: nothing matched. Chroma returns the metadata
+keys in a different order each time, so the hash was different. The fix is `sort_keys=True`.
+
+**Threads.** Requests run in different threads. The cache opens one SQLite connection per call, like the
+question log, and SQLite does the locking. If two readers ask the same new question at the same time, the
+model runs twice and the second answer replaces the first. That is wasteful, but not wrong.
+
+**Semantic mode** also accepts a similar question. An embedding turns a text into a list of numbers, and
+similar texts get similar numbers. `same_details` then compares the words that change an answer:
+negations, options such as connect/read, names and numbers. It is off by default, because half of its
+hits on the test pairs were wrong (8 of 16).
+
 ## Questions to expect in an interview
 
 - **Why LangChain?** For the parts where it saves work: one interface for any chat model, and
@@ -134,5 +163,14 @@ Browsers block calls to other websites by default, so the server lists who may c
 - **How do you handle personal data in the log?** Only a little. Drafts hide e-mail addresses and
   long tokens with two regular expressions. Names pass through, and the log itself is not masked. For
   real readers I would add a time limit for old rows and a login on the insights page.
+- **Why is the semantic cache off by default?** Because of the measurements. "Turn it on" and "turn it
+  off" can be closer for the embedding model than two good ways to ask the same thing. The word check
+  had no wrong hits on the pairs it was built with, and 8 on 30 new ones. A wrong hit has a source and
+  looks right, so I prefer to run the model again.
+- **What would make a semantic cache safe?** Something better than similarity to compare the meaning. The
+  small model as a judge had no wrong hits, but accepted only 2 of 22 good pairs. I would try a bigger
+  judge, with new test pairs, because I have already seen the results of these.
+- **What does the cache save?** Time and model calls. The model runs on the same machine, so there is no
+  bill to make smaller.
 - **What if there were a million chunks?** BM25 lives in memory and is rebuilt at start. I would
   move it to a search engine that does keyword and vector search together.
