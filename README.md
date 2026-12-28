@@ -2,7 +2,9 @@
 
 **Ask your docs a question. Get an answer you can check, or an honest "I don't know".**
 
-![Asking two questions: one is answered with a source, the other is refused](docs/demo.gif)
+[![Animated explainer: an invented answer, how docs-chat finds and checks sources, and the test results](docs/video.gif)](docs/video.mp4)
+
+<sub>40-second explainer, no sound. Click it for the Full HD version.</sub>
 
 Ask a small language model how to parse HTML with HTTPX and it will tell you to call
 `response.html()`. It sounds right. It comes with a code example. **That method does not exist.**
@@ -18,6 +20,10 @@ like a right one. docs-chat is built around that problem:
   The failures are listed below too.
 
 It runs on your machine, with no API key: LangChain, FastAPI, Chroma, Ollama and React.
+
+## The real app
+
+![Asking two questions: one is answered with a source, the other is refused](docs/demo.gif)
 
 ## Does it work?
 
@@ -111,6 +117,9 @@ cd backend && uv run pytest              # fast, no models needed
 cd frontend && npm test
 cd backend && uv run python ../eval/run.py   # the evaluation, needs Ollama (about 2 minutes)
 ```
+
+The explainer is code too: [`video/index.html`](video/index.html), rendered with
+[HyperFrames](https://github.com/heygen-com/hyperframes) (`cd video && npm run render`).
 
 ## Not included
 
