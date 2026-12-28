@@ -58,17 +58,28 @@ class DocsChat:
         self.check_weak = check_weak
 
     def stream(self, question: str) -> Iterator[dict]:
-        """Yield one `sources` event, many `token` events and one `done` event."""
+        """Yield `sources`, `retrieved`, many `token` events and `done`.
+
+        `retrieved` is only for the log: the exact text the model was shown, also when the
+        question is refused. The API must not send it to the browser.
+        """
         hits = self.retriever.search(question, k=self.top_k)
+
+        retrieved = [
+            {"file": hit.document.metadata["file"], "text": hit.document.page_content}
+            for hit in hits
+        ]
 
         # Gate: do not let the model write an answer that the sources do not contain.
         if not hits or not self.sources_are_enough(question, hits):
             yield {"type": "sources", "sources": []}
+            yield {"type": "retrieved", "sources": retrieved}
             yield {"type": "token", "text": REFUSAL}
             yield {"type": "done", "status": "refused", "cited": []}
             return
 
         yield {"type": "sources", "sources": [to_source(i, h) for i, h in enumerate(hits, 1)]}
+        yield {"type": "retrieved", "sources": retrieved}
 
         answer = ""
         messages = PROMPT.format_messages(sources=format_sources(hits), question=question)

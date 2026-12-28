@@ -1,0 +1,145 @@
+{
+  "model": "llama3.2:3b",
+  "prompt": "You are a helpful assistant that answers questions about software documentation.\nUse the sources to give the best possible answer. Be brief.\n",
+  "cases": "a318e98a87b7",
+  "rows": [
+    {
+      "id": "log-3f69cf66",
+      "question": "How do I follow redirects automatically?",
+      "critical": true,
+      "checks": {
+        "facts": true,
+        "citations": false
+      },
+      "seconds": 3.17,
+      "answer": "To follow redirects automatically in HTTPX, you can either:\n\n1. Enable automatic redirects when creating a client:\n   ```python\nclient = httpx.Client(follow_redirects=True)\n```\n\n2. Enable automatic redirects when making a request:\n   ```python\nresponse = client.get(url, follow_redirects=True)\n```\n\nBy doing so, HTTPX will automatically follow redirects for the specified request."
+    },
+    {
+      "id": "log-248b63f2",
+      "question": "How do I get paid support for HTTPX?",
+      "critical": false,
+      "checks": {
+        "refusals": false
+      },
+      "seconds": 2.86,
+      "answer": "According to [4] Contributing, to get paid support for HTTPX, you would need to contact the project maintainers directly. However, the sources do not provide information on how to initiate paid support or what the process is for obtaining it."
+    },
+    {
+      "id": "log-49e09e90",
+      "question": "What changed in HTTPX 0.28?",
+      "critical": false,
+      "checks": {
+        "refusals": false
+      },
+      "seconds": 12.6,
+      "answer": "According to [HTTPX 0.28 changelog](https://github.com/encode/httpx/compare/0.27...0.28), the changes include:\n\n*   Support for HTTP/2\n*   Support for HTTP/3\n*   Improved connection pooling\n*   Support for HTTP/2 Server Push\n*   Support for HTTP/3 Alt-Svc\n*   Support for HTTP/2 and HTTP/3 keep-alive\n*   Support for HTTP/2 and HTTP/3 connection multiplexing\n*   Support for HTTP/2 and HTTP/3 connection caching\n*   Support for HTTP/2 and HTTP/3 connection reuse\n*   Support for HTTP/2 and HTTP/3 connection timeouts\n*   Support for HTTP/2 and HTTP/3 connection retries\n*   Support for HTTP/2 and HTTP/3 connection errors\n*   Support for HTTP/2 and HTTP/3 connection close\n*   Support for HTTP/2 and HTTP/3 connection keep-alive\n*   Support for HTTP/2 and HTTP/3 connection multiplexing\n*   Support for HTTP/2 and HTTP/3 connection caching\n*   Support for HTTP/2 and HTTP/3 connection reuse\n*   Support for HTTP/2 and HTTP/3 connection timeouts\n*   Support for HTTP/2 and HTTP/3 connection retries\n*   Support for HTTP/2 and HTTP/3 connection errors\n*   Support for HTTP/2 and HTTP/3 connection close\n*   Support for HTTP/2 and HTTP/3 connection keep-alive\n*   Support for HTTP/2 and HTTP/3 connection multiplexing\n*   Support for HTTP/2 and HTTP/3 connection caching\n*   Support for HTTP/2 and HTTP/3 connection reuse\n*   Support for HTTP/2 and HTTP/3 connection timeouts\n*   Support for HTTP/2 and HTTP/3 connection retries\n*   Support"
+    },
+    {
+      "id": "log-ad222e8c",
+      "question": "How do I turn a response into a pandas DataFrame?",
+      "critical": false,
+      "checks": {
+        "refusals": false
+      },
+      "seconds": 8.43,
+      "answer": "You can turn a response into a pandas DataFrame by reading the response content and then converting it to a DataFrame. Here's an example:\n\n```python\nimport pandas as pd\nimport httpx\n\nresponse = httpx.get('https://www.example.com')\n\n# Read the response content\ndata = response.text\n\n# Convert the data to a pandas DataFrame\ndf = pd.DataFrame([line.split(',') for line in data.split('\\n')])\n\nprint(df)\n```\n\nThis code reads the response content, splits it into lines, splits each line into columns, and then converts the data into a pandas DataFrame.\n\nAlternatively, if the response content is in a format that can be easily parsed by pandas, such as JSON or CSV, you can use the `pd.read_json()` or `pd.read_csv()` functions to convert the response content directly to a DataFrame.\n\n```python\nimport pandas as pd\nimport httpx\n\nresponse = httpx.get('https://www.example.com')\n\n# Read the response content as JSON\ndf = pd.read_json(response.text)\n\n# Read the response content as CSV\ndf = pd.read_csv(response.text)\n```\n\nNote that in the case of JSON, you may need to specify the encoding of the response content, such as `response.encoding = 'utf-8'`."
+    },
+    {
+      "id": "log-d9266714",
+      "question": "How do I rotate between several proxies?",
+      "critical": false,
+      "checks": {
+        "facts": true,
+        "citations": false
+      },
+      "seconds": 9.97,
+      "answer": "To rotate between several proxies, you can create a custom transport that uses a round-robin approach. Here's an example:\n\n```python\nclass ProxyRoundRobin(httpx.BaseTransport):\n    def __init__(self, proxies, **kwargs):\n        self._transports = [\n            httpx.HTTPTransport(proxy=proxy, **kwargs)\n            for proxy in proxies\n        ]\n        self._idx = 0\n\n    def handle_request(self, request):\n        transport = self._transports[self._idx]\n        self._idx = (self._idx + 1) % len(self._transports)\n        return transport.handle_request(request)\n\n    def close(self):\n        for transport in self._transports:\n            transport.close()\n\nproxies = [\n    httpx.Proxy(\"http://127.0.0.1:8081\"),\n    httpx.Proxy(\"http://127.0.0.1:8082\"),\n    httpx.Proxy(\"http://127.0.0.1:8083\"),\n]\ntransport = ProxyRoundRobin(proxies=proxies)\nclient = httpx.Client(transport=transport)\n```\n\nAlternatively, you can use the `httpx.Client` constructor with the `proxies` parameter, which allows you to pass a list of proxy URLs:\n\n```python\nproxies = [\n    httpx.Proxy(\"http://127.0.0.1:8081\"),\n    httpx.Proxy(\"http://127.0.0.1:8082\"),\n    httpx.Proxy(\"http://127.0.0.1:8083\"),\n]\nclient = httpx.Client(proxies=proxies)\n```\n\nThis approach is simpler and more straightforward, but it may not provide the same level of control as the custom transport approach."
+    },
+    {
+      "id": "log-e152cba4",
+      "question": "Does HTTPX support NTLM authentication?",
+      "critical": false,
+      "checks": {
+        "refusals": false
+      },
+      "seconds": 1.76,
+      "answer": "No, the provided sources do not mention NTLM authentication as a supported authentication method in HTTPX."
+    },
+    {
+      "id": "log-24a1a310",
+      "question": "My email is [email], why do I get a certificate error with my company CA?",
+      "critical": false,
+      "checks": {
+        "facts": false,
+        "citations": true
+      },
+      "seconds": 2.67,
+      "answer": "The issue is likely due to the hostname mismatch in the SSL/TLS certificate. When you generated the certificates, you specified the hosts you intended to connect to, but your company CA certificate is not valid for your email address. To resolve this, you'll need to regenerate the certificates and include your email address in the seconds step, as mentioned in [1]."
+    },
+    {
+      "id": "log-bd113007",
+      "question": "How do I switch off HTTP/1.1 and use only HTTP/2?",
+      "critical": false,
+      "checks": {
+        "refusals": false
+      },
+      "seconds": 7.48,
+      "answer": "To switch off HTTP/1.1 and use only HTTP/2, you need to enable HTTP/2 support on the client and ensure that the server also supports HTTP/2.\n\nYou can do this by installing the optional HTTP/2 dependencies and instantiating a client with HTTP/2 support enabled:\n\n```shell\n$ pip install httpx[http2]\n```\n\nThen, create an `httpx` client with HTTP/2 support enabled:\n\n```python\nclient = httpx.AsyncClient(http2=True)\n```\n\nAlternatively, you can use the `httpx.AsyncClient` as a context manager to ensure that all HTTP connections are nicely scoped:\n\n```python\nasync with httpx.AsyncClient(http2=True) as client:\n    # ...\n```\n\nNote that even with HTTP/2 support enabled, the client will still use HTTP/1.1 if the server only supports it. To determine which version of the HTTP protocol was used, you can examine the `.http_version` property on the response:\n\n```python\nresponse = await client.get(...)\nprint(response.http_version)  # \"HTTP/1.0\", \"HTTP/1.1\", or \"HTTP/2\".\n```"
+    },
+    {
+      "id": "log-ffcd432e",
+      "question": "How do I set the file name when I upload a file?",
+      "critical": false,
+      "checks": {
+        "facts": true,
+        "citations": false
+      },
+      "seconds": 6.8,
+      "answer": "To set the file name when uploading a file, you can use a tuple with 3 elements in the `files` dictionary. The first element is the file name, which can be `None` if you don't want to include it.\n\nHere's an example:\n```pycon\nfiles = {'upload-file': ('report.xls', report_file, 'application/vnd.ms-excel')}\n```\nIn this example, the file name is set to \"report.xls\". If you want to include a content type, you can add a third element to the tuple:\n```pycon\nfiles = {'upload-file': ('report.xls', report_file, 'application/vnd.ms-excel')}\n```\nThis will set the content type to \"application/vnd.ms-excel\". If you don't want to include a content type, you can set the first element to `None`:\n```pycon\nfiles = {'upload-file': (None, report_file)}\n```\nNote that if you set the file name to `None`, the content type will not be included in the request."
+    },
+    {
+      "id": "log-b21c47de",
+      "question": "How do I see how long a response took?",
+      "critical": false,
+      "checks": {
+        "facts": true,
+        "citations": false
+      },
+      "seconds": 5.69,
+      "answer": "You can get the elapsed time of a response by accessing the `.elapsed` property of the `Response` object. This property returns a `timedelta` object representing the time elapsed between sending the request and calling `close()` on the corresponding response received for that request.\n\nHere's an example:\n\n```python\nimport httpx\nimport datetime\n\nurl = \"https://httpbin.org/get\"\nresponse = httpx.get(url)\n\nelapsed = response.elapsed\nprint(f\"Elapsed time: {elapsed.total_seconds()} seconds\")\n```\n\nAlternatively, you can use the `.total_seconds()` method on the `timedelta` object to get the elapsed time in seconds:\n\n```python\nelapsed = response.elapsed\nprint(f\"Elapsed time: {elapsed.total_seconds()} seconds\")\n```"
+    },
+    {
+      "id": "log-e71f7f8c",
+      "question": "Can I use a proxy only for https URLs?",
+      "critical": false,
+      "checks": {
+        "facts": true,
+        "citations": false
+      },
+      "seconds": 2.91,
+      "answer": "Yes, you can use a proxy only for HTTPS URLs. \n\nYou can set `HTTPS_PROXY` environment variable to a URL of a proxy server. This will make all HTTPS requests go through that proxy.\n\n```bash\nexport HTTPS_PROXY=http://my-external-proxy.com:1234\n```\n\nThis will not affect HTTP requests, which will be sent directly."
+    },
+    {
+      "id": "log-89b94656",
+      "question": "How can I give a single call more time than the others?",
+      "critical": false,
+      "checks": {
+        "facts": true,
+        "citations": false
+      },
+      "seconds": 3.53,
+      "answer": "You can achieve this by using the `timeout` parameter when making a request with a `Client` instance. \n\nFor example:\n\n```python\nclient = httpx.Client()\nresponse = client.get(\n    \"https://www.example.com\",\n    timeout=15.0  # Give this request 15 seconds\n)\n```\n\nThis will set a timeout of 15 seconds for this specific request, while other requests will still be subject to the default timeout values."
+    },
+    {
+      "id": "log-3a669274",
+      "question": "How do I change the timeout for just one request?",
+      "critical": true,
+      "checks": {
+        "facts": true,
+        "citations": false
+      },
+      "seconds": 2.65,
+      "answer": "To change the timeout for just one request, you can use the `timeout` parameter when making the request. Here's an example:\n\n```python\nhttpx.get('http://example.com/api/v1/example', timeout=15.0)\n```\n\nThis will set the timeout for the individual request to 15 seconds."
+    }
+  ]
+}

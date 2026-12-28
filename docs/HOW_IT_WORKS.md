@@ -79,14 +79,35 @@ each event to the current answer and `Answer.tsx` draws it.
 
 ## 7. Remember what was asked
 
-`log.py` saves each question in SQLite with its result, the time until the first word, and later the
-vote. The `id` in the `done` event is what the browser sends back to vote. If the reader leaves
+`log.py` saves each question in SQLite with its result, the answer, the sources, the time until the
+first word, and later the vote. The `id` in the `done` event is what the browser sends back to vote. If the reader leaves
 halfway, the question is saved as `stopped`.
 
 The insights page groups the unanswered questions. "How do I X?" and "how do i x" count as one, but
 two different ways of asking the same thing do not.
 
-## 8. The widget
+The sources in the log are the exact text the model was shown. `chat.py` sends them in a separate
+`retrieved` event, also when the question is refused before the answer. `api.py` keeps that event for
+the log and never sends it to the browser. The insights page does not get answers or sources either.
+
+An older database has no columns for this. `QuestionLog` looks at the columns when it opens the
+file and adds the missing ones. Old rows stay, with empty values.
+
+## 8. From a logged question to a test case (`cases.py`)
+
+`draft` groups the finished questions and keeps a group if it was voted down, refused, answered
+without a citation or asked more than once. If a question was asked several times, the draft shows a
+voted down answer first. The id is a hash of the question, so it stays the same when the log grows.
+
+A person then sets `answerable` and `facts`. `export` checks the work and writes nothing if one
+entry is wrong. A fact must appear in the saved sources. prompt-gate shows the model only those
+sources, so any other fact would ask for outside knowledge, which the prompt forbids. If the search
+found the wrong pages, the honest value is `answerable: false`: with these sources, the right reply is
+"I don't know".
+
+Neither command replaces a file, because that file may hold a person's review.
+
+## 9. The widget
 
 `widget-entry.tsx` is the same React chat, built as one plain script. It creates a **shadow root**, a
 part of the page with its own CSS, so the website and the widget cannot break each other's styles.
@@ -107,5 +128,11 @@ Browsers block calls to other websites by default, so the server lists who may c
   sometimes invents code. The checks catch a missing citation, not a wrong sentence.
 - **What would you do next?** Test prompt changes with an automatic comparison, so an improvement in
   citations cannot quietly break something else.
+- **Why not use the logged answer as the expected answer?** Because the model wrote it, and it may be
+  wrong. The test would then protect the mistake. In the example run, the answer about switching off
+  HTTP/1.1 looked fine and did not answer the question.
+- **How do you handle personal data in the log?** Only a little. Drafts hide e-mail addresses and
+  long tokens with two regular expressions. Names pass through, and the log itself is not masked. For
+  real readers I would add a time limit for old rows and a login on the insights page.
 - **What if there were a million chunks?** BM25 lives in memory and is rebuilt at start. I would
   move it to a search engine that does keyword and vector search together.

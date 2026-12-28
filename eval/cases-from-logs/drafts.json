@@ -1,0 +1,408 @@
+[
+  {
+    "id": "log-3f69cf66",
+    "question": "How do I follow redirects automatically?",
+    "why": [
+      "answered without a citation",
+      "asked 2 times"
+    ],
+    "status": "uncited",
+    "answer_given": "To follow redirects automatically, you can use the `follow_redirects=True` parameter when making a request. Here's an example:\n\n```python\nresponse = client.get(url, follow_redirects=True)\n```\n\nOr, you can enable this behavior by default when creating a client instance:\n\n```python\nclient = httpx.Client(follow_redirects=True)\n```\n\nThis will automatically follow redirects for all requests made using the client.",
+    "answerable": null,
+    "facts": [],
+    "critical": false,
+    "ci": false,
+    "sources": [
+      {
+        "file": "compatibility.md",
+        "text": "Requests Compatibility Guide > Redirects\n\nUnlike `requests`, HTTPX does **not follow redirects by default**.\n\nWe differ in behaviour here [because auto-redirects can easily mask unnecessary network\ncalls being made](https://github.com/encode/httpx/discussions/1785).\n\nYou can still enable behaviour to automatically follow redirects, but you need to\ndo so explicitly...\n\n```python\nresponse = client.get(url, follow_redirects=True)\n```\n\nOr else instantiate a client, with redirect following enabled by default...\n\n```python\nclient = httpx.Client(follow_redirects=True)\n```"
+      },
+      {
+        "file": "quickstart.md",
+        "text": "QuickStart > Redirection and History\n\nBy default, HTTPX will **not** follow redirects for all HTTP methods, although\nthis can be explicitly enabled.\n\nFor example, GitHub redirects all HTTP requests to HTTPS.\n\n```pycon\n>>> r = httpx.get('http://github.com/')\n>>> r.status_code\n301\n>>> r.history\n[]\n>>> r.next_request\n<Request('GET', 'https://github.com/')>\n```\n\nYou can modify the default redirection handling with the `follow_redirects` parameter:\n\n```pycon\n>>> r = httpx.get('http://github.com/', follow_redirects=True)\n>>> r.url\nURL('https://github.com/')\n>>> r.status_code\n200\n>>> r.history\n[<Response [301 Moved Permanently]>]\n```\n\nThe `history` property of the response can be used to inspect any followed redirects.\nIt contains a list of any redirect responses that were followed, in the order\nin which they were made."
+      },
+      {
+        "file": "compatibility.md",
+        "text": "Requests Compatibility Guide > Determining the next redirect request\n\nThe `requests` library exposes an attribute `response.next`, which can be used to obtain the next redirect request.\n\n```python\nsession = requests.Session()\nrequest = requests.Request(\"GET\", ...).prepare()\nwhile request is not None:\n    response = session.send(request, allow_redirects=False)\n    request = response.next\n```\n\nIn HTTPX, this attribute is instead named `response.next_request`. For example:\n\n```python\nclient = httpx.Client()\nrequest = client.build_request(\"GET\", ...)\nwhile request is not None:\n    response = client.send(request)\n    request = response.next_request\n```"
+      },
+      {
+        "file": "advanced/transports.md",
+        "text": "Transports > Custom transports\n\n```\n\nOr this example, which uses a custom transport and `httpx.Mounts` to always redirect `http://` requests.\n\n```python\nclass HTTPSRedirect(httpx.BaseTransport):\n    \"\"\"\n    A transport that always redirects to HTTPS.\n    \"\"\"\n    def handle_request(self, request):\n        url = request.url.copy_with(scheme=\"https\")\n        return httpx.Response(303, headers={\"Location\": str(url)})"
+      }
+    ]
+  },
+  {
+    "id": "log-248b63f2",
+    "question": "How do I get paid support for HTTPX?",
+    "why": [
+      "refused"
+    ],
+    "status": "refused",
+    "answer_given": "I don't know. I couldn't find anything in the docs that answers this.",
+    "answerable": null,
+    "facts": [],
+    "critical": false,
+    "ci": false,
+    "sources": [
+      {
+        "file": "http2.md",
+        "text": "HTTP/2 > Enabling HTTP/2\n\nWhen using the `httpx` client, HTTP/2 support is not enabled by default, because\nHTTP/1.1 is a mature, battle-hardened transport layer, and our HTTP/1.1\nimplementation may be considered the more robust option at this point in time.\nIt is possible that a future version of `httpx` may enable HTTP/2 support by default.\n\nIf you're issuing highly concurrent requests you might want to consider\ntrying out our HTTP/2 support. You can do so by first making sure to install\nthe optional HTTP/2 dependencies...\n\n```shell\n$ pip install httpx[http2]\n```\n\nAnd then instantiating a client with HTTP/2 support enabled:\n\n```python\nclient = httpx.AsyncClient(http2=True)\n...\n```\n\nYou can also instantiate a client as a context manager, to ensure that all\nHTTP connections are nicely scoped, and will be closed once the context block\nis exited.\n\n```python\nasync with httpx.AsyncClient(http2=True) as client:\n    ...\n```\n\nHTTP/2 support is available on both `Client` and `AsyncClient`, although it's\ntypically more useful in async contexts if you're issuing lots of concurrent\nrequests."
+      },
+      {
+        "file": "index.md",
+        "text": "Index > Dependencies\n\nThe HTTPX project relies on these excellent libraries:\n\n* `httpcore` - The underlying transport implementation for `httpx`.\n  * `h11` - HTTP/1.1 support.\n* `certifi` - SSL certificates.\n* `idna` - Internationalized domain name support.\n* `sniffio` - Async library autodetection.\n\nAs well as these optional installs:\n\n* `h2` - HTTP/2 support. *(Optional, with `httpx[http2]`)*\n* `socksio` - SOCKS proxy support. *(Optional, with `httpx[socks]`)*\n* `rich` - Rich terminal support. *(Optional, with `httpx[cli]`)*\n* `click` - Command line client support. *(Optional, with `httpx[cli]`)*\n* `brotli` or `brotlicffi` - Decoding for \"brotli\" compressed responses. *(Optional, with `httpx[brotli]`)*\n* `zstandard` - Decoding for \"zstd\" compressed responses. *(Optional, with `httpx[zstd]`)*\n\nA huge amount of credit is due to `requests` for the API layout that\nmuch of this work follows, as well as to `urllib3` for plenty of design\ninspiration around the lower-level networking details."
+      },
+      {
+        "file": "advanced/proxies.md",
+        "text": "Proxies\n\nHTTPX supports setting up [HTTP proxies](https://en.wikipedia.org/wiki/Proxy_server#Web_proxy_servers) via the `proxy` parameter to be passed on client initialization or top-level API functions like `httpx.get(..., proxy=...)`.\n\n<div align=\"center\">\n    <img src=\"https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/Open_proxy_h2g2bob.svg/480px-Open_proxy_h2g2bob.svg.png\"/>\n    <figcaption><em>Diagram of how a proxy works (source: Wikipedia). The left hand side \"Internet\" blob may be your HTTPX client requesting <code>example.com</code> through a proxy.</em></figcaption>\n</div>"
+      },
+      {
+        "file": "contributing.md",
+        "text": "Contributing\n\nThank you for being interested in contributing to HTTPX.\nThere are many ways you can contribute to the project:\n\n- Try HTTPX and [report bugs/issues you find](https://github.com/encode/httpx/issues/new)\n- [Implement new features](https://github.com/encode/httpx/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)\n- [Review Pull Requests of others](https://github.com/encode/httpx/pulls)\n- Write documentation\n- Participate in discussions"
+      }
+    ]
+  },
+  {
+    "id": "log-49e09e90",
+    "question": "What changed in HTTPX 0.28?",
+    "why": [
+      "refused"
+    ],
+    "status": "refused",
+    "answer_given": "I don't know.",
+    "answerable": null,
+    "facts": [],
+    "critical": false,
+    "ci": false,
+    "sources": [
+      {
+        "file": "contributing.md",
+        "text": "Contributing > Releasing\n\n*This section is targeted at HTTPX maintainers.*\n\nBefore releasing a new version, create a pull request that includes:\n\n- **An update to the changelog**:\n    - We follow the format from [keepachangelog](https://keepachangelog.com/en/1.0.0/).\n    - [Compare](https://github.com/encode/httpx/compare/) `master` with the tag of the latest release, and list all entries that are of interest to our users:\n        - Things that **must** go in the changelog: added, changed, deprecated or removed features, and bug fixes.\n        - Things that **should not** go in the changelog: changes to documentation, tests or tooling.\n        - Try sorting entries in descending order of impact / importance.\n        - Keep it concise and to-the-point. 🎯\n- **A version bump**: see `__version__.py`.\n\nFor an example, see [#1006](https://github.com/encode/httpx/pull/1006).\n\nOnce the release PR is merged, create a\n[new release](https://github.com/encode/httpx/releases/new) including:\n\n- Tag version like `0.13.3`.\n- Release title `Version 0.13.3`\n- Description copied from the changelog.\n\nOnce created this release will be automatically uploaded to PyPI."
+      },
+      {
+        "file": "logging.md",
+        "text": "Logging\n\n```\nDEBUG [2024-09-28 17:27:40] httpcore.connection - connect_tcp.started host='www.example.com' port=443 local_address=None timeout=5.0 socket_options=None\nDEBUG [2024-09-28 17:27:41] httpcore.connection - connect_tcp.complete return_value=<httpcore._backends.sync.SyncStream object at 0x101f1e8e0>\nDEBUG [2024-09-28 17:27:41] httpcore.connection - start_tls.started ssl_context=SSLContext(verify=True) server_hostname='www.example.com' timeout=5.0\nDEBUG [2024-09-28 17:27:41] httpcore.connection - start_tls.complete return_value=<httpcore._backends.sync.SyncStream object at 0x1020f49a0>\nDEBUG [2024-09-28 17:27:41] httpcore.http11 - send_request_headers.started request=<Request [b'GET']>\nDEBUG [2024-09-28 17:27:41] httpcore.http11 - send_request_headers.complete\nDEBUG [2024-09-28 17:27:41] httpcore.http11 - send_request_body.started request=<Request [b'GET']>\nDEBUG [2024-09-28 17:27:41] httpcore.http11 - send_request_body.complete\nDEBUG [2024-09-28 17:27:41] httpcore.http11 - receive_response_headers.started request=<Request [b'GET']>"
+      },
+      {
+        "file": "logging.md",
+        "text": "Logging\n\nDEBUG [2024-09-28 17:27:41] httpcore.http11 - receive_response_headers.started request=<Request [b'GET']>\nDEBUG [2024-09-28 17:27:41] httpcore.http11 - receive_response_headers.complete return_value=(b'HTTP/1.1', 200, b'OK', [(b'Content-Encoding', b'gzip'), (b'Accept-Ranges', b'bytes'), (b'Age', b'407727'), (b'Cache-Control', b'max-age=604800'), (b'Content-Type', b'text/html; charset=UTF-8'), (b'Date', b'Sat, 28 Sep 2024 13:27:42 GMT'), (b'Etag', b'\"3147526947+gzip\"'), (b'Expires', b'Sat, 05 Oct 2024 13:27:42 GMT'), (b'Last-Modified', b'Thu, 17 Oct 2019 07:18:26 GMT'), (b'Server', b'ECAcc (dcd/7D43)'), (b'Vary', b'Accept-Encoding'), (b'X-Cache', b'HIT'), (b'Content-Length', b'648')])\nINFO [2024-09-28 17:27:41] httpx - HTTP Request: GET https://www.example.com \"HTTP/1.1 200 OK\"\nDEBUG [2024-09-28 17:27:41] httpcore.http11 - receive_response_body.started request=<Request [b'GET']>\nDEBUG [2024-09-28 17:27:41] httpcore.http11 - receive_response_body.complete\nDEBUG [2024-09-28 17:27:41] httpcore.http11 - response_closed.started\nDEBUG [2024-09-28 17:27:41] httpcore.http11 - response_closed.complete\nDEBUG [2024-09-28 17:27:41] httpcore.connection - close.started"
+      },
+      {
+        "file": "advanced/transports.md",
+        "text": "Transports > HTTP Transport\n\nFor some advanced configuration you might need to instantiate a transport\nclass directly, and pass it to the client instance. One example is the\n`local_address` configuration which is only available via this low-level API.\n\n```pycon\n>>> import httpx\n>>> transport = httpx.HTTPTransport(local_address=\"0.0.0.0\")\n>>> client = httpx.Client(transport=transport)\n```\n\nConnection retries are also available via this interface. Requests will be retried the given number of times in case an `httpx.ConnectError` or an `httpx.ConnectTimeout` occurs, allowing smoother operation under flaky networks. If you need other forms of retry behaviors, such as handling read/write errors or reacting to `503 Service Unavailable`, consider general-purpose tools such as [tenacity](https://github.com/jd/tenacity).\n\n```pycon\n>>> import httpx\n>>> transport = httpx.HTTPTransport(retries=1)\n>>> client = httpx.Client(transport=transport)"
+      }
+    ]
+  },
+  {
+    "id": "log-ad222e8c",
+    "question": "How do I turn a response into a pandas DataFrame?",
+    "why": [
+      "refused"
+    ],
+    "status": "refused",
+    "answer_given": "I don't know. I couldn't find anything in the docs that answers this.",
+    "answerable": null,
+    "facts": [],
+    "critical": false,
+    "ci": false,
+    "sources": [
+      {
+        "file": "quickstart.md",
+        "text": "QuickStart > Streaming Responses\n\nFor large downloads you may want to use streaming responses that do not load the entire response body into memory at once.\n\nYou can stream the binary content of the response...\n\n```pycon\n>>> with httpx.stream(\"GET\", \"https://www.example.com\") as r:\n...     for data in r.iter_bytes():\n...         print(data)\n```\n\nOr the text of the response...\n\n```pycon\n>>> with httpx.stream(\"GET\", \"https://www.example.com\") as r:\n...     for text in r.iter_text():\n...         print(text)\n```\n\nOr stream the text, on a line-by-line basis...\n\n```pycon\n>>> with httpx.stream(\"GET\", \"https://www.example.com\") as r:\n...     for line in r.iter_lines():\n...         print(line)\n```\n\nHTTPX will use universal line endings, normalising all cases to `\\n`.\n\nIn some cases you might want to access the raw bytes on the response without applying any HTTP content decoding. In this case any content encoding that the web server has applied such as `gzip`, `deflate`, `brotli`, or `zstd` will\nnot be automatically decoded.\n\n```pycon\n>>> with httpx.stream(\"GET\", \"https://www.example.com\") as r:\n...     for chunk in r.iter_raw():\n...         print(chunk)"
+      },
+      {
+        "file": "quickstart.md",
+        "text": "QuickStart > Response Content\n\nHTTPX will automatically handle decoding the response content into Unicode text.\n\n```pycon\n>>> r = httpx.get('https://www.example.org/')\n>>> r.text\n'<!doctype html>\\n<html>\\n<head>\\n<title>Example Domain</title>...'\n```\n\nYou can inspect what encoding will be used to decode the response.\n\n```pycon\n>>> r.encoding\n'UTF-8'\n```\n\nIn some cases the response may not contain an explicit encoding, in which case HTTPX\nwill attempt to automatically determine an encoding to use.\n\n```pycon\n>>> r.encoding\nNone\n>>> r.text\n'<!doctype html>\\n<html>\\n<head>\\n<title>Example Domain</title>...'\n```\n\nIf you need to override the standard behaviour and explicitly set the encoding to\nuse, then you can do that too.\n\n```pycon\n>>> r.encoding = 'ISO-8859-1'\n```"
+      },
+      {
+        "file": "quickstart.md",
+        "text": "QuickStart > Binary Response Content\n\nThe response content can also be accessed as bytes, for non-text responses:\n\n```pycon\n>>> r.content\nb'<!doctype html>\\n<html>\\n<head>\\n<title>Example Domain</title>...'\n```\n\nAny `gzip` and `deflate` HTTP response encodings will automatically\nbe decoded for you. If `brotlipy` is installed, then the `brotli` response\nencoding will be supported. If `zstandard` is installed, then `zstd`\nresponse encodings will also be supported.\n\nFor example, to create an image from binary data returned by a request, you can use the following code:\n\n```pycon\n>>> from PIL import Image\n>>> from io import BytesIO\n>>> i = Image.open(BytesIO(r.content))\n```"
+      },
+      {
+        "file": "advanced/event-hooks.md",
+        "text": "Event Hooks\n\n```\n\nYou can also use these hooks to install response processing code, such as this\nexample, which creates a client instance that always raises `httpx.HTTPStatusError`\non 4xx and 5xx responses.\n\n```python\ndef raise_on_4xx_5xx(response):\n    response.raise_for_status()\n\nclient = httpx.Client(event_hooks={'response': [raise_on_4xx_5xx]})\n```\n\n!!! note\n    Response event hooks are called before determining if the response body\n    should be read or not.\n\n    If you need access to the response body inside an event hook, you'll\n    need to call `response.read()`, or for AsyncClients, `response.aread()`.\n\nThe hooks are also allowed to modify `request` and `response` objects.\n\n```python\ndef add_timestamp(request):\n    request.headers['x-request-timestamp'] = datetime.now(tz=datetime.utc).isoformat()\n\nclient = httpx.Client(event_hooks={'request': [add_timestamp]})"
+      }
+    ]
+  },
+  {
+    "id": "log-d9266714",
+    "question": "How do I rotate between several proxies?",
+    "why": [
+      "answered without a citation"
+    ],
+    "status": "uncited",
+    "answer_given": "To rotate between several proxies, you can create a custom transport that cycles through the list of proxies. Here's an example:\n\n```python\nclass ProxyRoundRobin(httpx.BaseTransport):\n    def __init__(self, proxies, **kwargs):\n        self._transports = [\n            httpx.HTTPTransport(proxy=proxy, **kwargs)\n            for proxy in proxies\n        ]\n        self._idx = 0\n\n    def handle_request(self, request):\n        transport = self._transports[self._idx]\n        self._idx = (self._idx + 1) % len(self._transports)\n        return transport.handle_request(request)\n\n    def close(self):\n        for transport in self._transports:\n            transport.close()\n\nproxies = [\n    httpx.Proxy(\"http://127.0.0.1:8081\"),\n    httpx.Proxy(\"http://127.0.0.1:8082\"),\n    httpx.Proxy(\"http://127.0.0.1:8083\"),\n]\ntransport = ProxyRoundRobin(proxies=proxies)\nclient = httpx.Client(transport=transport)\n```\n\nThis custom transport will cycle through the list of proxies for each request, allowing you to rotate between them.",
+    "answerable": null,
+    "facts": [],
+    "critical": false,
+    "ci": false,
+    "sources": [
+      {
+        "file": "advanced/proxies.md",
+        "text": "Proxies > HTTP Proxies\n\nTo route all traffic (HTTP and HTTPS) to a proxy located at `http://localhost:8030`, pass the proxy URL to the client...\n\n```python\nwith httpx.Client(proxy=\"http://localhost:8030\") as client:\n    ...\n```\n\nFor more advanced use cases, pass a mounts `dict`. For example, to route HTTP and HTTPS requests to 2 different proxies, respectively located at `http://localhost:8030`, and `http://localhost:8031`, pass a `dict` of proxy URLs:\n\n```python\nproxy_mounts = {\n    \"http://\": httpx.HTTPTransport(proxy=\"http://localhost:8030\"),\n    \"https://\": httpx.HTTPTransport(proxy=\"http://localhost:8031\"),\n}\n\nwith httpx.Client(mounts=proxy_mounts) as client:\n    ...\n```\n\nFor detailed information about proxy routing, see the [Routing](#routing) section.\n\n!!! tip \"Gotcha\"\n    In most cases, the proxy URL for the `https://` key _should_ use the `http://` scheme (that's not a typo!).\n\n    This is because HTTP proxying requires initiating a connection with the proxy server. While it's possible that your proxy supports doing it via HTTPS, most proxies only support doing it via HTTP.\n\n    For more information, see [FORWARD vs TUNNEL](#forward-vs-tunnel)."
+      },
+      {
+        "file": "advanced/proxies.md",
+        "text": "Proxies > Proxy mechanisms > FORWARD vs TUNNEL\n\nIn general, the flow for making an HTTP request through a proxy is as follows:\n\n1. The client connects to the proxy (initial connection request).\n2. The proxy transfers data to the server on your behalf.\n\nHow exactly step 2/ is performed depends on which of two proxying mechanisms is used:\n\n* **Forwarding**: the proxy makes the request for you, and sends back the response it obtained from the server.\n* **Tunnelling**: the proxy establishes a TCP connection to the server on your behalf, and the client reuses this connection to send the request and receive the response. This is known as an [HTTP Tunnel](https://en.wikipedia.org/wiki/HTTP_tunnel). This mechanism is how you can access websites that use HTTPS from an HTTP proxy (the client \"upgrades\" the connection to HTTPS by performing the TLS handshake with the server over the TCP connection provided by the proxy)."
+      },
+      {
+        "file": "advanced/proxies.md",
+        "text": "Proxies\n\nHTTPX supports setting up [HTTP proxies](https://en.wikipedia.org/wiki/Proxy_server#Web_proxy_servers) via the `proxy` parameter to be passed on client initialization or top-level API functions like `httpx.get(..., proxy=...)`.\n\n<div align=\"center\">\n    <img src=\"https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/Open_proxy_h2g2bob.svg/480px-Open_proxy_h2g2bob.svg.png\"/>\n    <figcaption><em>Diagram of how a proxy works (source: Wikipedia). The left hand side \"Internet\" blob may be your HTTPX client requesting <code>example.com</code> through a proxy.</em></figcaption>\n</div>"
+      },
+      {
+        "file": "advanced/transports.md",
+        "text": "Transports > Custom transports\n\n```\n\nHere's another case, where we're using a round-robin across a number of different proxies...\n\n```python\nclass ProxyRoundRobin(httpx.BaseTransport):\n    def __init__(self, proxies, **kwargs):\n        self._transports = [\n            httpx.HTTPTransport(proxy=proxy, **kwargs)\n            for proxy in proxies\n        ]\n        self._idx = 0\n\n    def handle_request(self, request):\n        transport = self._transports[self._idx]\n        self._idx = (self._idx + 1) % len(self._transports)\n        return transport.handle_request(request)\n\n    def close(self):\n        for transport in self._transports:\n            transport.close()\n\nproxies = [\n    httpx.Proxy(\"http://127.0.0.1:8081\"),\n    httpx.Proxy(\"http://127.0.0.1:8082\"),\n    httpx.Proxy(\"http://127.0.0.1:8083\"),\n]\ntransport = ProxyRoundRobin(proxies=proxies)\nclient = httpx.Client(transport=transport)\n```"
+      }
+    ]
+  },
+  {
+    "id": "log-e152cba4",
+    "question": "Does HTTPX support NTLM authentication?",
+    "why": [
+      "refused"
+    ],
+    "status": "refused",
+    "answer_given": "I don't know.",
+    "answerable": null,
+    "facts": [],
+    "critical": false,
+    "ci": false,
+    "sources": [
+      {
+        "file": "quickstart.md",
+        "text": "QuickStart > Authentication\n\nHTTPX supports Basic and Digest HTTP authentication.\n\nTo provide Basic authentication credentials, pass a 2-tuple of\nplaintext `str` or `bytes` objects as the `auth` argument to the request\nfunctions:\n\n```pycon\n>>> httpx.get(\"https://example.com\", auth=(\"my_user\", \"password123\"))\n```\n\nTo provide credentials for Digest authentication you'll need to instantiate\na `DigestAuth` object with the plaintext username and password as arguments.\nThis object can be then passed as the `auth` argument to the request methods\nas above:\n\n```pycon\n>>> auth = httpx.DigestAuth(\"my_user\", \"password123\")\n>>> httpx.get(\"https://example.com\", auth=auth)\n<Response [200 OK]>\n```"
+      },
+      {
+        "file": "advanced/authentication.md",
+        "text": "Authentication > NetRC authentication\n\nHTTPX can be configured to use [a `.netrc` config file](https://everything.curl.dev/usingcurl/netrc) for authentication.\n\nThe `.netrc` config file allows authentication credentials to be associated with specified hosts. When a request is made to a host that is found in the netrc file, the username and password will be included using HTTP basic authentication.\n\nExample `.netrc` file:\n\n```\nmachine example.org\nlogin example-username\npassword example-password\n\nmachine python-httpx.org\nlogin other-username\npassword other-password\n```\n\nSome examples of configuring `.netrc` authentication with `httpx`.\n\nUse the default `.netrc` file in the users home directory:\n\n```pycon\n>>> auth = httpx.NetRCAuth()\n>>> client = httpx.Client(auth=auth)\n```\n\nUse an explicit path to a `.netrc` file:\n\n```pycon\n>>> auth = httpx.NetRCAuth(file=\"/path/to/.netrc\")\n>>> client = httpx.Client(auth=auth)\n```\n\nUse the `NETRC` environment variable to configure a path to the `.netrc` file,\nor fallback to the default.\n\n```pycon\n>>> auth = httpx.NetRCAuth(file=os.environ.get(\"NETRC\"))\n>>> client = httpx.Client(auth=auth)"
+      },
+      {
+        "file": "third_party_packages.md",
+        "text": "Third Party Packages > Plugins > HTTPX-Auth\n\n[GitHub](https://github.com/Colin-b/httpx_auth) - [Documentation](https://colin-b.github.io/httpx_auth/)\n\nProvides authentication classes to be used with HTTPX's [authentication parameter](advanced/authentication.md#customizing-authentication)."
+      },
+      {
+        "file": "advanced/authentication.md",
+        "text": "Authentication > Custom authentication schemes\n\n```\n\nIf you only want to support one of the two methods, then you should still override it, but raise an explicit `RuntimeError`.\n\n```python\nimport httpx\nimport sync_only_library\n\n\nclass MyCustomAuth(httpx.Auth):\n    def sync_auth_flow(self, request):\n        token = sync_only_library.get_token(...)\n        request.headers[\"Authorization\"] = f\"Token {token}\"\n        yield request\n\n    async def async_auth_flow(self, request):\n        raise RuntimeError(\"Cannot use a sync authentication class with httpx.AsyncClient\")\n```"
+      }
+    ]
+  },
+  {
+    "id": "log-24a1a310",
+    "question": "My email is [email], why do I get a certificate error with my company CA?",
+    "why": [
+      "voted down",
+      "refused"
+    ],
+    "status": "refused",
+    "answer_given": "I don't know. I couldn't find anything in the docs that answers this.",
+    "answerable": null,
+    "facts": [],
+    "critical": false,
+    "ci": false,
+    "sources": [
+      {
+        "file": "contributing.md",
+        "text": "Contributing > Development proxy setup\n\n```\n\nNote, however, that HTTPS requests will only succeed to the host specified\nin the SSL/TLS certificate we generated, HTTPS requests to other hosts will\nraise an error like:\n\n```\nssl.SSLCertVerificationError: [SSL: CERTIFICATE_VERIFY_FAILED] certificate\nverify failed: Hostname mismatch, certificate is not valid for\n'duckduckgo.com'. (_ssl.c:1108)\n```\n\nIf you want to make requests to more hosts you'll need to regenerate the\ncertificates and include all the hosts you intend to connect to in the\nseconds step, i.e.\n\n`trustme-cli -i example.org www.example.org duckduckgo.com www.duckduckgo.com`"
+      },
+      {
+        "file": "environment_variables.md",
+        "text": "Environment Variables > `SSL_CERT_FILE`\n\nValid values: a filename\n\nIf this environment variable is set then HTTPX will load\nCA certificate from the specified file instead of the default\nlocation.\n\nExample:\n\n```console\nSSL_CERT_FILE=/path/to/ca-certs/ca-bundle.crt python -c \"import httpx; httpx.get('https://example.com')\"\n```"
+      },
+      {
+        "file": "advanced/ssl.md",
+        "text": "Ssl\n\nWhen making a request over HTTPS, HTTPX needs to verify the identity of the requested host. To do this, it uses a bundle of SSL certificates (a.k.a. CA bundle) delivered by a trusted certificate authority (CA)."
+      },
+      {
+        "file": "advanced/ssl.md",
+        "text": "Ssl > Enabling and disabling verification > Making HTTPS requests to a local server\n\nWhen making requests to local servers, such as a development server running on `localhost`, you will typically be using unencrypted HTTP connections.\n\nIf you do need to make HTTPS connections to a local server, for example to test an HTTPS-only service, you will need to create and use your own certificates. Here's one way to do it...\n\n1. Use [trustme](https://github.com/python-trio/trustme) to generate a pair of server key/cert files, and a client cert file.\n2. Pass the server key/cert files when starting your local server. (This depends on the particular web server you're using. For example, [Uvicorn](https://www.uvicorn.org) provides the `--ssl-keyfile` and `--ssl-certfile` options.)\n3. Configure `httpx` to use the certificates stored in `client.pem`.\n\n```python\nctx = ssl.create_default_context(cafile=\"client.pem\")\nclient = httpx.Client(verify=ctx)\n```"
+      }
+    ]
+  },
+  {
+    "id": "log-bd113007",
+    "question": "How do I switch off HTTP/1.1 and use only HTTP/2?",
+    "why": [
+      "voted down",
+      "answered without a citation"
+    ],
+    "status": "uncited",
+    "answer_given": "To switch off HTTP/1.1 and use only HTTP/2, you need to enable HTTP/2 support on the client and ensure that the server also supports HTTP/2.\n\nYou can do this by installing the optional HTTP/2 dependencies and instantiating a client with HTTP/2 support enabled:\n\n```shell\n$ pip install httpx[http2]\n```\n\n```python\nclient = httpx.AsyncClient(http2=True)\n```\n\nOr, you can use the `httpx.AsyncClient` as a context manager to ensure that all HTTP connections are nicely scoped:\n\n```python\nasync with httpx.AsyncClient(http2=True) as client:\n    ...\n```\n\nNote that even with HTTP/2 support enabled, the client will still use HTTP/1.1 if the server only supports it. To determine which version of the HTTP protocol was used, you can examine the `.http_version` property on the response:\n\n```python\nresponse = await client.get(...)\nprint(response.http_version)  # \"HTTP/1.0\", \"HTTP/1.1\", or \"HTTP/2\".\n```",
+    "answerable": null,
+    "facts": [],
+    "critical": false,
+    "ci": false,
+    "sources": [
+      {
+        "file": "http2.md",
+        "text": "HTTP/2 > Inspecting the HTTP version\n\nEnabling HTTP/2 support on the client does not *necessarily* mean that your\nrequests and responses will be transported over HTTP/2, since both the client\n*and* the server need to support HTTP/2. If you connect to a server that only\nsupports HTTP/1.1 the client will use a standard HTTP/1.1 connection instead.\n\nYou can determine which version of the HTTP protocol was used by examining\nthe `.http_version` property on the response.\n\n```python\nclient = httpx.AsyncClient(http2=True)\nresponse = await client.get(...)\nprint(response.http_version)  # \"HTTP/1.0\", \"HTTP/1.1\", or \"HTTP/2\".\n```"
+      },
+      {
+        "file": "http2.md",
+        "text": "HTTP/2\n\nHTTP/2 is a major new iteration of the HTTP protocol, that provides a far more\nefficient transport, with potential performance benefits. HTTP/2 does not change\nthe core semantics of the request or response, but alters the way that data is\nsent to and from the server.\n\nRather than the text format that HTTP/1.1 uses, HTTP/2 is a binary format.\nThe binary format provides full request and response multiplexing, and efficient\ncompression of HTTP headers. The stream multiplexing means that where HTTP/1.1\nrequires one TCP stream for each concurrent request, HTTP/2 allows a single TCP\nstream to handle multiple concurrent requests.\n\nHTTP/2 also provides support for functionality such as response prioritization,\nand server push.\n\nFor a comprehensive guide to HTTP/2 you may want to check out \"[http2 explained](https://http2-explained.haxx.se/)\"."
+      },
+      {
+        "file": "http2.md",
+        "text": "HTTP/2 > Enabling HTTP/2\n\nWhen using the `httpx` client, HTTP/2 support is not enabled by default, because\nHTTP/1.1 is a mature, battle-hardened transport layer, and our HTTP/1.1\nimplementation may be considered the more robust option at this point in time.\nIt is possible that a future version of `httpx` may enable HTTP/2 support by default.\n\nIf you're issuing highly concurrent requests you might want to consider\ntrying out our HTTP/2 support. You can do so by first making sure to install\nthe optional HTTP/2 dependencies...\n\n```shell\n$ pip install httpx[http2]\n```\n\nAnd then instantiating a client with HTTP/2 support enabled:\n\n```python\nclient = httpx.AsyncClient(http2=True)\n...\n```\n\nYou can also instantiate a client as a context manager, to ensure that all\nHTTP connections are nicely scoped, and will be closed once the context block\nis exited.\n\n```python\nasync with httpx.AsyncClient(http2=True) as client:\n    ...\n```\n\nHTTP/2 support is available on both `Client` and `AsyncClient`, although it's\ntypically more useful in async contexts if you're issuing lots of concurrent\nrequests."
+      },
+      {
+        "file": "advanced/extensions.md",
+        "text": "Extensions > Response Extensions > `\"http_version\"`\n\nThe HTTP version, as bytes. Eg. `b\"HTTP/1.1\"`.\n\nWhen using HTTP/1.1 the response line includes an explicit version, and the value of this key could feasibly be one of `b\"HTTP/0.9\"`, `b\"HTTP/1.0\"`, or `b\"HTTP/1.1\"`.\n\nWhen using HTTP/2 there is no further response versioning included in the protocol, and the value of this key will always be `b\"HTTP/2\"`."
+      }
+    ]
+  },
+  {
+    "id": "log-ffcd432e",
+    "question": "How do I set the file name when I upload a file?",
+    "why": [
+      "answered without a citation"
+    ],
+    "status": "uncited",
+    "answer_given": "To set the file name when uploading a file, you can use a tuple with three elements: the first element is the file name, the second element is the file-like object or string, and the third element is the MIME type (optional). If the file name is `None`, HTTPX will not include a content-type MIME header field.\n\n```pycon\nfiles = {'upload-file': ('report.xls', report_file, 'application/vnd.ms-excel')}\n```\n\nOr, if you want to explicitly set the file name to `None`:\n\n```pycon\nfiles = {'upload-file': (None, report_file, 'application/vnd.ms-excel')}\n```",
+    "answerable": null,
+    "facts": [],
+    "critical": false,
+    "ci": false,
+    "sources": [
+      {
+        "file": "quickstart.md",
+        "text": "QuickStart > Sending Multipart File Uploads\n\nYou can also upload files, using HTTP multipart encoding:\n\n```pycon\n>>> with open('report.xls', 'rb') as report_file:\n...     files = {'upload-file': report_file}\n...     r = httpx.post(\"https://httpbin.org/post\", files=files)\n>>> print(r.text)\n{\n  ...\n  \"files\": {\n    \"upload-file\": \"<... binary content ...>\"\n  },\n  ...\n}\n```\n\nYou can also explicitly set the filename and content type, by using a tuple\nof items for the file value:\n\n```pycon\n>>> with open('report.xls', 'rb') as report_file:\n...     files = {'upload-file': ('report.xls', report_file, 'application/vnd.ms-excel')}\n...     r = httpx.post(\"https://httpbin.org/post\", files=files)\n>>> print(r.text)\n{\n  ...\n  \"files\": {\n    \"upload-file\": \"<... binary content ...>\"\n  },\n  ...\n}"
+      },
+      {
+        "file": "advanced/clients.md",
+        "text": "Clients > Multipart file encoding\n\n```\n\nMore specifically, if a tuple is used as a value, it must have between 2 and 3 elements:\n\n- The first element is an optional file name which can be set to `None`.\n- The second element may be a file-like object or a string which will be automatically\nencoded in UTF-8.\n- An optional third element can be used to specify the\n[MIME type](https://developer.mozilla.org/en-US/docs/Web/HTTP/Basics_of_HTTP/MIME_Types)\nof the file being uploaded. If not specified HTTPX will attempt to guess the MIME type based\non the file name, with unknown file extensions defaulting to \"application/octet-stream\".\nIf the file name is explicitly set to `None` then HTTPX will not include a content-type\nMIME header field.\n\n```pycon\n>>> files = {'upload-file': (None, 'text content', 'text/plain')}\n>>> r = httpx.post(\"https://httpbin.org/post\", files=files)\n>>> print(r.text)\n{\n  ...\n  \"files\": {},\n  \"form\": {\n    \"upload-file\": \"text-content\"\n  },\n  ...\n}"
+      },
+      {
+        "file": "advanced/clients.md",
+        "text": "Clients > Multipart file encoding\n\nAs mentioned in the [quickstart](../quickstart.md#sending-multipart-file-uploads)\nmultipart file encoding is available by passing a dictionary with the\nname of the payloads as keys and either tuple of elements or a file-like object or a string as values.\n\n```pycon\n>>> with open('report.xls', 'rb') as report_file:\n...     files = {'upload-file': ('report.xls', report_file, 'application/vnd.ms-excel')}\n...     r = httpx.post(\"https://httpbin.org/post\", files=files)\n>>> print(r.text)\n{\n  ...\n  \"files\": {\n    \"upload-file\": \"<... binary content ...>\"\n  },\n  ...\n}"
+      },
+      {
+        "file": "quickstart.md",
+        "text": "QuickStart > Sending Multipart File Uploads\n\n```\n\nIf you need to include non-file data fields in the multipart form, use the `data=...` parameter:\n\n```pycon\n>>> data = {'message': 'Hello, world!'}\n>>> with open('report.xls', 'rb') as report_file:\n...     files = {'file': report_file}\n...     r = httpx.post(\"https://httpbin.org/post\", data=data, files=files)\n>>> print(r.text)\n{\n  ...\n  \"files\": {\n    \"file\": \"<... binary content ...>\"\n  },\n  \"form\": {\n    \"message\": \"Hello, world!\",\n  },\n  ...\n}\n```"
+      }
+    ]
+  },
+  {
+    "id": "log-b21c47de",
+    "question": "How do I see how long a response took?",
+    "why": [
+      "answered without a citation"
+    ],
+    "status": "uncited",
+    "answer_given": "You can get the elapsed time of a response by accessing the `.elapsed` attribute of the response object, and then calling the `total_seconds()` method on the resulting `timedelta` object.\n\n```python\nimport httpx\nimport datetime\n\nresponse = httpx.get('https://httpbin.org/get')\nelapsed = response.elapsed\nprint(f\"Elapsed time: {elapsed.total_seconds()} seconds\")\n```\n\nThis will print the total elapsed time in seconds.",
+    "answerable": null,
+    "facts": [],
+    "critical": false,
+    "ci": false,
+    "sources": [
+      {
+        "file": "advanced/extensions.md",
+        "text": "Extensions > Request Extensions > `\"timeout\"`\n\nA dictionary of `str: Optional[float]` timeout values.\n\nMay include values for `'connect'`, `'read'`, `'write'`, or `'pool'`.\n\nFor example:\n\n```python\n# Timeout if a connection takes more than 5 seconds to established, or if\n# we are blocked waiting on the connection pool for more than 10 seconds.\nclient = httpx.Client()\nresponse = client.get(\n    \"https://www.example.com\",\n    extensions={\"timeout\": {\"connect\": 5.0, \"pool\": 10.0}}\n)\n```\n\nThis extension is how the `httpx` timeouts are implemented, ensuring that the timeout values are associated with the request instance and passed throughout the stack. You shouldn't typically be working with this extension directly, but use the higher level `timeout` API instead."
+      },
+      {
+        "file": "advanced/clients.md",
+        "text": "Clients > Monitoring download progress\n\nIf you need to monitor download progress of large responses, you can use response streaming and inspect the `response.num_bytes_downloaded` property.\n\nThis interface is required for properly determining download progress, because the total number of bytes returned by `response.content` or `response.iter_content()` will not always correspond with the raw content length of the response if HTTP response compression is being used.\n\nFor example, showing a progress bar using the [`tqdm`](https://github.com/tqdm/tqdm) library while a response is being downloaded could be done like this…\n\n```python\nimport tempfile\n\nimport httpx\nfrom tqdm import tqdm\n\nwith tempfile.NamedTemporaryFile() as download_file:\n    url = \"https://speed.hetzner.de/100MB.bin\"\n    with httpx.stream(\"GET\", url) as response:\n        total = int(response.headers[\"Content-Length\"])"
+      },
+      {
+        "file": "api.md",
+        "text": "Developer Interface > `Response`\n\n* `def __init__(...)`\n* `.status_code` - **int**\n* `.reason_phrase` - **str**\n* `.http_version` - `\"HTTP/2\"` or `\"HTTP/1.1\"`\n* `.url` - **URL**\n* `.headers` - **Headers**\n* `.content` - **bytes**\n* `.text` - **str**\n* `.encoding` - **str**\n* `.is_redirect` - **bool**\n* `.request` - **Request**\n* `.next_request` - **Optional[Request]**\n* `.cookies` - **Cookies**\n* `.history` - **List[Response]**\n* `.elapsed` - **[timedelta](https://docs.python.org/3/library/datetime.html)**\n  * The amount of time elapsed between sending the request and calling `close()` on the corresponding response received for that request.\n  [total_seconds()](https://docs.python.org/3/library/datetime.html#datetime.timedelta.total_seconds) to correctly get\n  the total elapsed seconds.\n* `def .raise_for_status()` - **Response**\n* `def .json()` - **Any**\n* `def .read()` - **bytes**\n* `def .iter_raw([chunk_size])` - **bytes iterator**\n* `def .iter_bytes([chunk_size])` - **bytes iterator**\n* `def .iter_text([chunk_size])` - **text iterator**\n* `def .iter_lines()` - **text iterator**\n* `def .close()` - **None**\n* `def .next()` - **Response**\n* `def .aread()` - **bytes**"
+      },
+      {
+        "file": "quickstart.md",
+        "text": "QuickStart > Response Status Codes\n\nWe can inspect the HTTP status code of the response:\n\n```pycon\n>>> r = httpx.get('https://httpbin.org/get')\n>>> r.status_code\n200\n```\n\nHTTPX also includes an easy shortcut for accessing status codes by their text phrase.\n\n```pycon\n>>> r.status_code == httpx.codes.OK\nTrue\n```\n\nWe can raise an exception for any responses which are not a 2xx success code:\n\n```pycon\n>>> not_found = httpx.get('https://httpbin.org/status/404')\n>>> not_found.status_code\n404\n>>> not_found.raise_for_status()\nTraceback (most recent call last):\n  File \"/Users/tomchristie/GitHub/encode/httpcore/httpx/models.py\", line 837, in raise_for_status\n    raise HTTPStatusError(message, response=self)\nhttpx._exceptions.HTTPStatusError: 404 Client Error: Not Found for url: https://httpbin.org/status/404\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404\n```\n\nAny successful response codes will return the `Response` instance rather than raising an exception.\n\n```pycon\n>>> r.raise_for_status()"
+      }
+    ]
+  },
+  {
+    "id": "log-e71f7f8c",
+    "question": "Can I use a proxy only for https URLs?",
+    "why": [
+      "answered without a citation"
+    ],
+    "status": "uncited",
+    "answer_given": "Yes, you can use a proxy only for HTTPS URLs. \n\nYou can set `HTTPS_PROXY` environment variable to a URL of a proxy server. \n\n```bash\nexport HTTPS_PROXY=http://my-external-proxy.com:1234\n```\n\nThis will set the proxy for HTTPS requests, but leave HTTP requests unproxied.",
+    "answerable": null,
+    "facts": [],
+    "critical": false,
+    "ci": false,
+    "sources": [
+      {
+        "file": "advanced/proxies.md",
+        "text": "Proxies > HTTP Proxies\n\nTo route all traffic (HTTP and HTTPS) to a proxy located at `http://localhost:8030`, pass the proxy URL to the client...\n\n```python\nwith httpx.Client(proxy=\"http://localhost:8030\") as client:\n    ...\n```\n\nFor more advanced use cases, pass a mounts `dict`. For example, to route HTTP and HTTPS requests to 2 different proxies, respectively located at `http://localhost:8030`, and `http://localhost:8031`, pass a `dict` of proxy URLs:\n\n```python\nproxy_mounts = {\n    \"http://\": httpx.HTTPTransport(proxy=\"http://localhost:8030\"),\n    \"https://\": httpx.HTTPTransport(proxy=\"http://localhost:8031\"),\n}\n\nwith httpx.Client(mounts=proxy_mounts) as client:\n    ...\n```\n\nFor detailed information about proxy routing, see the [Routing](#routing) section.\n\n!!! tip \"Gotcha\"\n    In most cases, the proxy URL for the `https://` key _should_ use the `http://` scheme (that's not a typo!).\n\n    This is because HTTP proxying requires initiating a connection with the proxy server. While it's possible that your proxy supports doing it via HTTPS, most proxies only support doing it via HTTP.\n\n    For more information, see [FORWARD vs TUNNEL](#forward-vs-tunnel)."
+      },
+      {
+        "file": "environment_variables.md",
+        "text": "Environment Variables > Proxies > `HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY`\n\nValid values: A URL to a proxy\n\n`HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY` set the proxy to be used for `http`, `https`, or all requests respectively.\n\n```bash\nexport HTTP_PROXY=http://my-external-proxy.com:1234\n\n# This request will be sent through the proxy\npython -c \"import httpx; httpx.get('http://example.com')\"\n\n# This request will be sent directly, as we set `trust_env=False`\npython -c \"import httpx; httpx.get('http://example.com', trust_env=False)\"\n\n```"
+      },
+      {
+        "file": "advanced/transports.md",
+        "text": "Transports > Mounting transports > Complex configuration example\n\nYou can combine the routing features outlined above to build complex proxy routing configurations. For example...\n\n```python\nmounts = {\n    # Route all traffic through a proxy by default...\n    \"all://\": httpx.HTTPTransport(proxy=\"http://localhost:8030\"),\n    # But don't use proxies for HTTPS requests to \"domain.io\"...\n    \"https://domain.io\": None,\n    # And use another proxy for requests to \"example.com\" and its subdomains...\n    \"all://*example.com\": httpx.HTTPTransport(proxy=\"http://localhost:8031\"),\n    # And yet another proxy if HTTP is used,\n    # and the \"internal\" subdomain on port 5550 is requested...\n    \"http://internal.example.com:5550\": httpx.HTTPTransport(proxy=\"http://localhost:8032\"),\n}\n```"
+      },
+      {
+        "file": "troubleshooting.md",
+        "text": "Troubleshooting > Proxies > Error when making requests to an HTTPS proxy\n\n**Description**: your proxy _does_ support connecting via HTTPS, but you are seeing errors along the lines of...\n\n```console\nhttpx.ProxyError: [SSL: PRE_MAC_LENGTH_TOO_LONG] invalid alert (_ssl.c:1091)\n```\n\n**Similar issues**: [encode/httpx#1424](https://github.com/encode/httpx/issues/1424).\n\n**Resolution**: HTTPX does not properly support HTTPS proxies at this time. If that's something you're interested in having, please see [encode/httpx#1434](https://github.com/encode/httpx/issues/1434) and consider lending a hand there."
+      }
+    ]
+  },
+  {
+    "id": "log-89b94656",
+    "question": "How can I give a single call more time than the others?",
+    "why": [
+      "voted down"
+    ],
+    "status": "answered",
+    "answer_given": "You can specify a custom timeout for a single request by using the `timeout` parameter when making the request. For example:\n\n```python\nresponse = client.get('https://www.example.com', timeout=15.0)\n```\n\nThis will set the timeout for this single request to 15 seconds, while the default timeout of 5 seconds for the connection pool will still apply to other requests. [1]",
+    "answerable": null,
+    "facts": [],
+    "critical": false,
+    "ci": false,
+    "sources": [
+      {
+        "file": "advanced/clients.md",
+        "text": "Clients > Why use a Client?\n\n!!! note \"TL;DR\"\n    If you do anything more than experimentation, one-off scripts, or prototypes, then you should use a `Client` instance.\n\n**More efficient usage of network resources**\n\nWhen you make requests using the top-level API as documented in the [Quickstart](../quickstart.md) guide, HTTPX has to establish a new connection _for every single request_ (connections are not reused). As the number of requests to a host increases, this quickly becomes inefficient.\n\nOn the other hand, a `Client` instance uses [HTTP connection pooling](https://en.wikipedia.org/wiki/HTTP_persistent_connection). This means that when you make several requests to the same host, the `Client` will reuse the underlying TCP connection, instead of recreating one for every single request.\n\nThis can bring **significant performance improvements** compared to using the top-level API, including:\n\n- Reduced latency across requests (no handshaking).\n- Reduced CPU usage and round-trips.\n- Reduced network congestion.\n\n**Extra features**\n\n`Client` instances also support features that aren't available at the top-level API, such as:"
+      },
+      {
+        "file": "advanced/authentication.md",
+        "text": "Authentication > Custom authentication schemes\n\n```\n\nIf the auth flow requires more than one request, you can issue multiple yields, and obtain the response in each case...\n\n```python\nclass MyCustomAuth(httpx.Auth):\n    def __init__(self, token):\n        self.token = token\n\n    def auth_flow(self, request):\n      response = yield request\n      if response.status_code == 401:\n          # If the server issues a 401 response then resend the request,\n          # with a custom `X-Authentication` header.\n          request.headers['X-Authentication'] = self.token\n          yield request"
+      },
+      {
+        "file": "quickstart.md",
+        "text": "QuickStart > Timeouts\n\nHTTPX defaults to including reasonable timeouts for all network operations,\nmeaning that if a connection is not properly established then it should always\nraise an error rather than hanging indefinitely.\n\nThe default timeout for network inactivity is five seconds. You can modify the\nvalue to be more or less strict:\n\n```pycon\n>>> httpx.get('https://github.com/', timeout=0.001)\n```\n\nYou can also disable the timeout behavior completely...\n\n```pycon\n>>> httpx.get('https://github.com/', timeout=None)\n```\n\nFor advanced timeout management, see [Timeout fine-tuning](advanced/timeouts.md#fine-tuning-the-configuration)."
+      },
+      {
+        "file": "advanced/extensions.md",
+        "text": "Extensions > Request Extensions > `\"timeout\"`\n\nA dictionary of `str: Optional[float]` timeout values.\n\nMay include values for `'connect'`, `'read'`, `'write'`, or `'pool'`.\n\nFor example:\n\n```python\n# Timeout if a connection takes more than 5 seconds to established, or if\n# we are blocked waiting on the connection pool for more than 10 seconds.\nclient = httpx.Client()\nresponse = client.get(\n    \"https://www.example.com\",\n    extensions={\"timeout\": {\"connect\": 5.0, \"pool\": 10.0}}\n)\n```\n\nThis extension is how the `httpx` timeouts are implemented, ensuring that the timeout values are associated with the request instance and passed throughout the stack. You shouldn't typically be working with this extension directly, but use the higher level `timeout` API instead."
+      }
+    ]
+  },
+  {
+    "id": "log-3a669274",
+    "question": "How do I change the timeout for just one request?",
+    "why": [
+      "answered without a citation"
+    ],
+    "status": "uncited",
+    "answer_given": "You can set a timeout for just one request by using the `timeout` parameter when making the request. Here's an example:\n\n```python\nhttpx.get('http://example.com/api/v1/example', timeout=10.0)\n```\n\nThis will set a timeout of 10 seconds for the individual request.",
+    "answerable": null,
+    "facts": [],
+    "critical": false,
+    "ci": false,
+    "sources": [
+      {
+        "file": "advanced/timeouts.md",
+        "text": "Timeouts > Setting and disabling timeouts\n\nYou can set timeouts for an individual request:\n\n```python\n# Using the top-level API:\nhttpx.get('http://example.com/api/v1/example', timeout=10.0)\n\n# Using a client instance:\nwith httpx.Client() as client:\n    client.get(\"http://example.com/api/v1/example\", timeout=10.0)\n```\n\nOr disable timeouts for an individual request:\n\n```python\n# Using the top-level API:\nhttpx.get('http://example.com/api/v1/example', timeout=None)\n\n# Using a client instance:\nwith httpx.Client() as client:\n    client.get(\"http://example.com/api/v1/example\", timeout=None)\n```"
+      },
+      {
+        "file": "compatibility.md",
+        "text": "Requests Compatibility Guide > Timeouts\n\nHTTPX defaults to including reasonable [timeouts](quickstart.md#timeouts) for all network operations, while Requests has no timeouts by default.\n\nTo get the same behavior as Requests, set the `timeout` parameter to `None`:\n\n```python\nhttpx.get('https://www.example.com', timeout=None)\n```"
+      },
+      {
+        "file": "advanced/timeouts.md",
+        "text": "Timeouts > Setting a default timeout on a client\n\nYou can set a timeout on a client instance, which results in the given\n`timeout` being used as the default for requests made with this client:\n\n```python\nclient = httpx.Client()              # Use a default 5s timeout everywhere.\nclient = httpx.Client(timeout=10.0)  # Use a default 10s timeout everywhere.\nclient = httpx.Client(timeout=None)  # Disable all timeouts by default.\n```"
+      },
+      {
+        "file": "advanced/extensions.md",
+        "text": "Extensions > Request Extensions > `\"timeout\"`\n\nA dictionary of `str: Optional[float]` timeout values.\n\nMay include values for `'connect'`, `'read'`, `'write'`, or `'pool'`.\n\nFor example:\n\n```python\n# Timeout if a connection takes more than 5 seconds to established, or if\n# we are blocked waiting on the connection pool for more than 10 seconds.\nclient = httpx.Client()\nresponse = client.get(\n    \"https://www.example.com\",\n    extensions={\"timeout\": {\"connect\": 5.0, \"pool\": 10.0}}\n)\n```\n\nThis extension is how the `httpx` timeouts are implemented, ensuring that the timeout values are associated with the request instance and passed throughout the stack. You shouldn't typically be working with this extension directly, but use the higher level `timeout` API instead."
+      }
+    ]
+  }
+]

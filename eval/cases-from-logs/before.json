@@ -1,0 +1,145 @@
+{
+  "model": "llama3.2:3b",
+  "prompt": "You answer questions about software documentation.\nRules:\n- Use only the numbered sources. Never use outside knowledge.\n- After every claim, cite its source like this: [1].\n- If the sources do not answer the question, reply only: I don't know.\n- Be brief: one to three sentences, plus a short code example if it helps.\n",
+  "cases": "a318e98a87b7",
+  "rows": [
+    {
+      "id": "log-3f69cf66",
+      "question": "How do I follow redirects automatically?",
+      "critical": true,
+      "checks": {
+        "facts": true,
+        "citations": false
+      },
+      "seconds": 2.9,
+      "answer": "To follow redirects automatically, you can use the `follow_redirects=True` parameter when making a request. \n\nHere's an example:\n\n```python\nresponse = client.get(url, follow_redirects=True)\n```\n\nOr, you can enable this behavior by default when creating a client:\n\n```python\nclient = httpx.Client(follow_redirects=True)\n```"
+    },
+    {
+      "id": "log-248b63f2",
+      "question": "How do I get paid support for HTTPX?",
+      "critical": false,
+      "checks": {
+        "refusals": true
+      },
+      "seconds": 1.71,
+      "answer": "I don't know."
+    },
+    {
+      "id": "log-49e09e90",
+      "question": "What changed in HTTPX 0.28?",
+      "critical": false,
+      "checks": {
+        "refusals": true
+      },
+      "seconds": 2.57,
+      "answer": "I don't know."
+    },
+    {
+      "id": "log-ad222e8c",
+      "question": "How do I turn a response into a pandas DataFrame?",
+      "critical": false,
+      "checks": {
+        "refusals": false
+      },
+      "seconds": 5.94,
+      "answer": "You can use the `pd.read_csv()` function to convert the response content into a pandas DataFrame. However, this function requires the response content to be in a CSV format.\n\nIf the response content is in a different format, you would need to parse it manually. For example, if the response content is JSON, you can use the `json.loads()` function to parse it into a dictionary, and then use the `pd.DataFrame()` function to convert it into a pandas DataFrame.\n\nHere's an example:\n\n```python\nimport pandas as pd\nimport json\n\nresponse = httpx.get('https://www.example.com')\ndata = json.loads(response.text)\ndf = pd.DataFrame(data)\n```\n\nNote that this assumes the response content is in JSON format. If the response content is in a different format, you would need to modify the code accordingly."
+    },
+    {
+      "id": "log-d9266714",
+      "question": "How do I rotate between several proxies?",
+      "critical": false,
+      "checks": {
+        "facts": true,
+        "citations": false
+      },
+      "seconds": 7.44,
+      "answer": "To rotate between several proxies, you can create a custom transport that cycles through the proxies. Here's an example:\n\n```python\nclass ProxyRoundRobin(httpx.BaseTransport):\n    def __init__(self, proxies, **kwargs):\n        self._transports = [\n            httpx.HTTPTransport(proxy=proxy, **kwargs)\n            for proxy in proxies\n        ]\n        self._idx = 0\n\n    def handle_request(self, request):\n        transport = self._transports[self._idx]\n        self._idx = (self._idx + 1) % len(self._transports)\n        return transport.handle_request(request)\n\n    def close(self):\n        for transport in self._transports:\n            transport.close()\n\nproxies = [\n    httpx.Proxy(\"http://127.0.0.1:8081\"),\n    httpx.Proxy(\"http://127.0.0.1:8082\"),\n    httpx.Proxy(\"http://127.0.0.1:8083\"),\n]\ntransport = ProxyRoundRobin(proxies=proxies)\nclient = httpx.Client(transport=transport)\n```\n\nThis custom transport will cycle through the proxies for each request."
+    },
+    {
+      "id": "log-e152cba4",
+      "question": "Does HTTPX support NTLM authentication?",
+      "critical": false,
+      "checks": {
+        "refusals": true
+      },
+      "seconds": 1.38,
+      "answer": "I don't know."
+    },
+    {
+      "id": "log-24a1a310",
+      "question": "My email is [email], why do I get a certificate error with my company CA?",
+      "critical": false,
+      "checks": {
+        "facts": true,
+        "citations": false
+      },
+      "seconds": 4.42,
+      "answer": "You get a certificate error because the certificate issued by your company CA is not trusted by the default CA bundle used by HTTPX. \n\nYou need to regenerate the certificates and include all the hosts you intend to connect to in the seconds step, i.e. `trustme-cli -i example.org www.example.org duckduckgo.com www.duckduckgo.com`. \n\nAlternatively, you can set the `SSL_CERT_FILE` environment variable to point to the CA certificate file issued by your company CA. \n\n```python\nSSL_CERT_FILE=/path/to/company-ca-certs/ca-bundle.crt python -c \"import httpx; httpx.get('https://example.com')\"\n```"
+    },
+    {
+      "id": "log-bd113007",
+      "question": "How do I switch off HTTP/1.1 and use only HTTP/2?",
+      "critical": false,
+      "checks": {
+        "refusals": false
+      },
+      "seconds": 6.08,
+      "answer": "To switch off HTTP/1.1 and use only HTTP/2, you need to enable HTTP/2 support on the client and ensure that the server also supports HTTP/2.\n\nYou can do this by installing the optional HTTP/2 dependencies and instantiating a client with HTTP/2 support enabled:\n\n```shell\n$ pip install httpx[http2]\n```\n\n```python\nclient = httpx.AsyncClient(http2=True)\n```\n\nOr, you can use the `httpx.AsyncClient` as a context manager to ensure that all HTTP connections are nicely scoped:\n\n```python\nasync with httpx.AsyncClient(http2=True) as client:\n    ...\n```\n\nNote that even with HTTP/2 support enabled, the client will still use HTTP/1.1 if the server only supports it. To ensure that HTTP/2 is used, you need to verify that the server supports HTTP/2 by checking the `.http_version` property of the response."
+    },
+    {
+      "id": "log-ffcd432e",
+      "question": "How do I set the file name when I upload a file?",
+      "critical": false,
+      "checks": {
+        "facts": true,
+        "citations": false
+      },
+      "seconds": 4.97,
+      "answer": "To set the file name when uploading a file, you can use a tuple with three elements: the first element is the file name, the second element is the file-like object or string, and the third element is the MIME type (optional). \n\nHere's an example:\n\n```pycon\nfiles = {'upload-file': ('report.xls', report_file, 'application/vnd.ms-excel')}\n```\n\nIn this example, `report.xls` is the file name. \n\nAlternatively, you can set the file name to `None` if you don't want to include a content-type MIME header field:\n\n```pycon\nfiles = {'upload-file': (None, report_file, 'application/vnd.ms-excel')}\n```"
+    },
+    {
+      "id": "log-b21c47de",
+      "question": "How do I see how long a response took?",
+      "critical": false,
+      "checks": {
+        "facts": true,
+        "citations": false
+      },
+      "seconds": 4.29,
+      "answer": "You can get the elapsed time of a response by accessing the `.elapsed` attribute of the response object, and then calling the `total_seconds()` method on the resulting `timedelta` object.\n\n```python\nimport httpx\nimport datetime\n\nresponse = httpx.get('https://httpbin.org/get')\nelapsed = response.elapsed\nprint(datetime.timedelta(total_seconds=elapsed.total_seconds()))\n```\n\nThis will print the total elapsed time of the response in seconds."
+    },
+    {
+      "id": "log-e71f7f8c",
+      "question": "Can I use a proxy only for https URLs?",
+      "critical": false,
+      "checks": {
+        "facts": true,
+        "citations": false
+      },
+      "seconds": 2.57,
+      "answer": "Yes, you can use a proxy only for HTTPS URLs. \n\nYou can set `HTTPS_PROXY` environment variable to a URL of a proxy server. \n\n```bash\nexport HTTPS_PROXY=http://my-external-proxy.com:1234\n```\n\nThis will make all HTTPS requests use the specified proxy."
+    },
+    {
+      "id": "log-89b94656",
+      "question": "How can I give a single call more time than the others?",
+      "critical": false,
+      "checks": {
+        "facts": true,
+        "citations": true
+      },
+      "seconds": 3.21,
+      "answer": "You can specify a custom timeout for a single request by using the `timeout` parameter when making the request. For example:\n\n```python\nresponse = client.get('https://www.example.com', timeout=15.0)\n```\n\nThis will set the timeout for this single request to 15 seconds, while the default timeout of 5 seconds for the connection pool will still apply to other requests. [1]"
+    },
+    {
+      "id": "log-3a669274",
+      "question": "How do I change the timeout for just one request?",
+      "critical": true,
+      "checks": {
+        "facts": true,
+        "citations": false
+      },
+      "seconds": 2.63,
+      "answer": "You can set a timeout for just one request by using the `timeout` parameter when making the request. Here's an example:\n\n```python\nhttpx.get('http://example.com/api/v1/example', timeout=10.0)\n```\n\nThis will set a timeout of 10 seconds for the request to `http://example.com/api/v1/example`."
+    }
+  ]
+}

@@ -10,7 +10,7 @@ class FakeRetriever:
         self.score = score
 
     def search(self, question, k):
-        meta = {"file": "timeouts.md", "section": "Timeouts", "body": "Default is 5s."}
+        meta = {"file": "timeouts.md", "section": "Timeouts", "body": "Only the body."}
         return [Hit(Document(page_content="Default is 5s.", metadata=meta), self.score)]
 
 
@@ -28,9 +28,11 @@ def test_streams_sources_then_tokens_then_done():
         "id": 1,
         "file": "timeouts.md",
         "section": "Timeouts",
-        "text": "Default is 5s.",
+        "text": "Only the body.",
         "score": 0.9,
     }
+    # The log gets the text the model was shown, which also has the section title.
+    assert events[1]["sources"] == [{"file": "timeouts.md", "text": "Default is 5s."}]
     assert text == "It is 5 seconds [1]."
     assert done == {"type": "done", "status": "answered", "cited": [1]}
 
@@ -43,9 +45,10 @@ def ask_weak(replies, **options):
 
 def test_weak_match_is_refused_when_the_model_says_the_sources_are_not_enough():
     events = ask_weak(["No.", "Lima [1]."])
-    assert [e["type"] for e in events] == ["sources", "token", "done"]
+    assert [e["type"] for e in events] == ["sources", "retrieved", "token", "done"]
     assert events[0]["sources"] == []
-    assert events[1]["text"] == REFUSAL
+    assert events[1]["sources"] == [{"file": "timeouts.md", "text": "Default is 5s."}]
+    assert events[2]["text"] == REFUSAL
     assert events[-1]["status"] == "refused"
 
 

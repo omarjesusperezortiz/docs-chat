@@ -1,0 +1,145 @@
+{
+  "model": "llama3.2:3b",
+  "prompt": "You answer questions about software documentation.\nRules:\n- Use only the numbered sources. Never use outside knowledge.\n- Start with one sentence that answers the question and ends with its source number, like this:\n  Pass `headers` to the client [2].\n- Every other sentence also ends with its source number. Put the number in the text, not in the code.\n- If the sources do not answer the question, reply only: I don't know.\n- Be brief: one to three sentences, plus a short code example if it helps.\n",
+  "cases": "a318e98a87b7",
+  "rows": [
+    {
+      "id": "log-3f69cf66",
+      "question": "How do I follow redirects automatically?",
+      "critical": true,
+      "checks": {
+        "facts": true,
+        "citations": false
+      },
+      "seconds": 3.61,
+      "answer": "To follow redirects automatically, you can enable the `follow_redirects` parameter when creating a client instance or when making a request, like this: \n```python\nclient = httpx.Client(follow_redirects=True)\nresponse = client.get(url, follow_redirects=True)\n```\nOr, you can use the `follow_redirects` parameter when making a request, like this: \n```python\nresponse = client.get(url, follow_redirects=True)\n```"
+    },
+    {
+      "id": "log-248b63f2",
+      "question": "How do I get paid support for HTTPX?",
+      "critical": false,
+      "checks": {
+        "refusals": false
+      },
+      "seconds": 2.62,
+      "answer": "You can purchase a commercial license for HTTPX, which includes paid support, by visiting the [HTTPX website](https://httpx.readthedocs.io/en/stable/)."
+    },
+    {
+      "id": "log-49e09e90",
+      "question": "What changed in HTTPX 0.28?",
+      "critical": false,
+      "checks": {
+        "refusals": true
+      },
+      "seconds": 2.8,
+      "answer": "I don't know."
+    },
+    {
+      "id": "log-ad222e8c",
+      "question": "How do I turn a response into a pandas DataFrame?",
+      "critical": false,
+      "checks": {
+        "refusals": false
+      },
+      "seconds": 4.51,
+      "answer": "You can use the `pd.read_csv()` function with the `text` attribute of the response, assuming the response is in a format that can be parsed as CSV [2]. \n\n```pycon\nimport pandas as pd\n\nr = httpx.get('https://www.example.org/')\ndf = pd.read_csv(r.text)\n```\n\nPlease note that this assumes the response is in a format that can be parsed as CSV. If the response is in a different format, you may need to use a different function to parse it into a DataFrame."
+    },
+    {
+      "id": "log-d9266714",
+      "question": "How do I rotate between several proxies?",
+      "critical": false,
+      "checks": {
+        "facts": true,
+        "citations": true
+      },
+      "seconds": 2.93,
+      "answer": "You can rotate between several proxies by creating a custom transport that handles the proxy rotation logic, as shown in example [4] [4]. This custom transport can be used with the `httpx.Client` constructor, as demonstrated in the code snippet."
+    },
+    {
+      "id": "log-e152cba4",
+      "question": "Does HTTPX support NTLM authentication?",
+      "critical": false,
+      "checks": {
+        "refusals": true
+      },
+      "seconds": 1.44,
+      "answer": "I don't know."
+    },
+    {
+      "id": "log-24a1a310",
+      "question": "My email is [email], why do I get a certificate error with my company CA?",
+      "critical": false,
+      "checks": {
+        "facts": true,
+        "citations": true
+      },
+      "seconds": 1.99,
+      "answer": "You get a certificate error because the certificate issued by your company CA is not trusted by the default CA bundle used by HTTPX, which is specified by the `SSL_CERT_FILE` environment variable [2]."
+    },
+    {
+      "id": "log-bd113007",
+      "question": "How do I switch off HTTP/1.1 and use only HTTP/2?",
+      "critical": false,
+      "checks": {
+        "refusals": false
+      },
+      "seconds": 4.06,
+      "answer": "To use HTTP/2, you need to enable HTTP/2 support on the client and connect to a server that also supports HTTP/2 [2]. You can do this by installing the optional HTTP/2 dependencies and instantiating a client with HTTP/2 support enabled [3]. \n\n```python\n$ pip install httpx[http2]\nclient = httpx.AsyncClient(http2=True)\n```\n\nNote that even with HTTP/2 support enabled, the client will still use HTTP/1.1 if the server only supports it [1]."
+    },
+    {
+      "id": "log-ffcd432e",
+      "question": "How do I set the file name when I upload a file?",
+      "critical": false,
+      "checks": {
+        "facts": true,
+        "citations": true
+      },
+      "seconds": 3.75,
+      "answer": "To set the file name when uploading a file, you can use a tuple with three elements: the first element is the file name, the second element is the file-like object or string, and the third element is the MIME type. If the file name is `None`, HTTPX will not include a content-type MIME header field. For example: `files = {'upload-file': ('report.xls', report_file, 'application/vnd.ms-excel')}` [2]."
+    },
+    {
+      "id": "log-b21c47de",
+      "question": "How do I see how long a response took?",
+      "critical": false,
+      "checks": {
+        "facts": true,
+        "citations": true
+      },
+      "seconds": 4.13,
+      "answer": "You can get the elapsed time of a response by accessing the `.elapsed` attribute of the response object, which returns a `timedelta` object representing the time elapsed since the request was sent [3]. \n\n```python\nimport httpx\nimport datetime\n\nwith httpx.get(\"https://httpbin.org/get\") as response:\n    elapsed = response.elapsed\n    print(f\"Elapsed time: {elapsed.total_seconds()} seconds\")\n```"
+    },
+    {
+      "id": "log-e71f7f8c",
+      "question": "Can I use a proxy only for https URLs?",
+      "critical": false,
+      "checks": {
+        "facts": true,
+        "citations": false
+      },
+      "seconds": 2.89,
+      "answer": "You can use a proxy only for HTTPS URLs by setting `HTTPS_PROXY` environment variable and leaving `HTTP_PROXY` and `ALL_PROXY` empty. \n\n```bash\nexport HTTPS_PROXY=http://my-external-proxy.com:1234\nexport HTTP_PROXY=\nexport ALL_PROXY=\n```\n\nThis will route all HTTPS requests to the specified proxy, while leaving HTTP and all other requests unproxied."
+    },
+    {
+      "id": "log-89b94656",
+      "question": "How can I give a single call more time than the others?",
+      "critical": false,
+      "checks": {
+        "facts": true,
+        "citations": false
+      },
+      "seconds": 2.66,
+      "answer": "You can specify a custom timeout for a single request by passing the `timeout` parameter to the `httpx.get()` function, like this: `httpx.get('https://github.com/', timeout=0.001) [3]`."
+    },
+    {
+      "id": "log-3a669274",
+      "question": "How do I change the timeout for just one request?",
+      "critical": true,
+      "checks": {
+        "facts": true,
+        "citations": true
+      },
+      "seconds": 2.4,
+      "answer": "You can set a timeout for just one request by passing the `timeout` parameter when making the request, like this:\n\n```python\nhttpx.get('http://example.com/api/v1/example', timeout=10.0)\n```\n\nSource: [1]"
+    }
+  ]
+}

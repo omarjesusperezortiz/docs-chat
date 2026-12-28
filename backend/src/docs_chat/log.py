@@ -1,5 +1,6 @@
 """Remember every question, so the docs team can see what their docs do not answer."""
 
+import json
 import sqlite3
 import statistics
 from contextlib import closing
@@ -12,9 +13,14 @@ CREATE TABLE IF NOT EXISTS questions (
     question TEXT NOT NULL,
     status TEXT NOT NULL,       -- answered, uncited, refused, error or stopped
     first_token_ms INTEGER,     -- NULL when nothing was written
-    vote INTEGER                -- 1, -1 or NULL
+    vote INTEGER,               -- 1, -1 or NULL
+    answer TEXT,                -- NULL in rows from before this column existed
+    sources TEXT                -- JSON list of {file, text}, also for refusals
 )
 """
+
+# What the insights page gets. The answer and the sources stay on the server.
+PUBLIC_COLUMNS = "id, asked_at, question, status, first_token_ms, vote"
 
 
 class QuestionLog:
@@ -23,6 +29,11 @@ class QuestionLog:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with closing(self._connect()) as db, db:
             db.execute(SCHEMA)
+            # A database from an older version has the table, but not the new columns.
+            existing = {column["name"] for column in db.execute("PRAGMA table_info(questions)")}
+            for name in ("answer", "sources"):
+                if name not in existing:
+                    db.execute(f"ALTER TABLE questions ADD COLUMN {name} TEXT")
 
     def _connect(self) -> sqlite3.Connection:
         # One connection per call: requests run in different threads.
@@ -30,11 +41,19 @@ class QuestionLog:
         db.row_factory = sqlite3.Row
         return db
 
-    def add(self, question: str, status: str, first_token_ms: int | None) -> int:
+    def add(
+        self,
+        question: str,
+        status: str,
+        first_token_ms: int | None,
+        answer: str | None = None,
+        sources: list[dict] | None = None,
+    ) -> int:
         with closing(self._connect()) as db, db:
             row = db.execute(
-                "INSERT INTO questions (question, status, first_token_ms) VALUES (?, ?, ?)",
-                (question, status, first_token_ms),
+                "INSERT INTO questions (question, status, first_token_ms, answer, sources)"
+                " VALUES (?, ?, ?, ?, ?)",
+                (question, status, first_token_ms, answer, json.dumps(sources or [])),
             )
             return row.lastrowid
 
@@ -45,9 +64,14 @@ class QuestionLog:
                 db.execute("UPDATE questions SET vote = ? WHERE id = ?", (value, id)).rowcount > 0
             )
 
-    def summary(self) -> dict:
+    def rows(self, columns: str = "*") -> list[dict]:
+        """Newest first."""
         with closing(self._connect()) as db:
-            rows = [dict(row) for row in db.execute("SELECT * FROM questions ORDER BY id DESC")]
+            query = f"SELECT {columns} FROM questions ORDER BY id DESC"
+            return [dict(row) for row in db.execute(query)]
+
+    def summary(self) -> dict:
+        rows = self.rows(PUBLIC_COLUMNS)
         times = [r["first_token_ms"] for r in rows if r["first_token_ms"] is not None]
         return {
             "total": len(rows),
@@ -70,11 +94,18 @@ def count(values) -> dict[str, int]:
     return totals
 
 
-def group_questions(rows) -> list[dict]:
+def group_rows(rows) -> list[list[dict]]:
     """Most asked first. "How do I X?" and "how do i x" count as the same question."""
-    groups: dict[str, dict] = {}
+    groups: dict[str, list[dict]] = {}
     for row in rows:
-        key = " ".join(row["question"].lower().split()).rstrip("?!. ")
-        group = groups.setdefault(key, {"question": row["question"], "times": 0})
-        group["times"] += 1
-    return sorted(groups.values(), key=lambda g: g["times"], reverse=True)[:20]
+        groups.setdefault(question_key(row["question"]), []).append(row)
+    return sorted(groups.values(), key=len, reverse=True)
+
+
+def question_key(question: str) -> str:
+    return " ".join(question.lower().split()).rstrip("?!. ")
+
+
+def group_questions(rows) -> list[dict]:
+    groups = group_rows(rows)[:20]
+    return [{"question": group[0]["question"], "times": len(group)} for group in groups]

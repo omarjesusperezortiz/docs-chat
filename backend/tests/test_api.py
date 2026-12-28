@@ -1,10 +1,15 @@
 import json
+from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
+from langchain_core.documents import Document
+from langchain_core.language_models import FakeListChatModel
 
 from docs_chat.api import create_app
+from docs_chat.chat import REFUSAL, DocsChat
 from docs_chat.log import QuestionLog
+from docs_chat.retrieval import Hit
 
 
 class FakeChat:
@@ -59,6 +64,36 @@ def test_question_is_logged_and_can_be_voted(log):
     insights = api.get("/api/insights").json()
     assert insights["votes"] == {"up": 0, "down": 1}
     assert insights["median_first_token_ms"] >= 0
+
+
+def chat_with(replies):
+    """The real DocsChat with a weak match, so the first reply answers "are they enough?"."""
+    meta = {"file": "a.md", "section": "Secret section", "body": "Secret body"}
+    hit = Hit(Document(page_content="Secret section\n\nSecret body", metadata=meta), 0.1)
+    retriever = SimpleNamespace(search=lambda question, k: [hit])
+    return DocsChat(retriever, FakeListChatModel(responses=replies), min_score=0.5)
+
+
+def test_refusal_logs_the_sources_but_does_not_send_them(log):
+    response, events = ask(chat_with(["No"]), log)
+    assert [e["type"] for e in events] == ["sources", "token", "done"]
+    assert events[0]["sources"] == []
+    assert "Secret" not in response.text
+    [row] = log.rows()
+    assert (row["status"], row["answer"]) == ("refused", REFUSAL)
+    assert json.loads(row["sources"]) == [{"file": "a.md", "text": "Secret section\n\nSecret body"}]
+
+
+def test_answer_is_logged_whole(log):
+    response, _ = ask(chat_with(["Yes", "It is five [1]."]), log)
+    assert "retrieved" not in response.text
+    assert log.rows()[0]["answer"] == "It is five [1]."
+
+
+def test_insights_do_not_send_answers_or_sources(log):
+    ask(chat_with(["No"]), log)
+    [recent] = client(FakeChat(), log).get("/api/insights").json()["recent"]
+    assert set(recent) == {"id", "asked_at", "question", "status", "first_token_ms", "vote"}
 
 
 def test_vote_errors(log):

@@ -52,12 +52,18 @@ def create_app(get_chat: Callable, log: QuestionLog, origins: list[str] | None =
             status = "stopped"  # stays like this if the reader leaves before the end
             first_token_ms = None
             done = None
+            answer = ""
+            retrieved = []
             try:
                 for event in service.stream(request.question):
-                    if event["type"] == "token" and first_token_ms is None:
-                        first_token_ms = round((time.perf_counter() - started) * 1000)
+                    if event["type"] == "token":
+                        answer += event["text"]
+                        if first_token_ms is None:
+                            first_token_ms = round((time.perf_counter() - started) * 1000)
                     if event["type"] == "done":
                         status, done = event["status"], event
+                    elif event["type"] == "retrieved":
+                        retrieved = event["sources"]  # for the log, never for the browser
                     else:
                         yield json.dumps(event) + "\n"
             except Exception:
@@ -66,7 +72,7 @@ def create_app(get_chat: Callable, log: QuestionLog, origins: list[str] | None =
                 message = "The language model failed. Is Ollama running?"
                 yield json.dumps({"type": "error", "message": message}) + "\n"
             finally:
-                id = log.add(request.question, status, first_token_ms)
+                id = log.add(request.question, status, first_token_ms, answer, retrieved)
             if done:
                 yield json.dumps({**done, "id": id}) + "\n"  # the id is needed to vote
 

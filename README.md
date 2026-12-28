@@ -47,6 +47,50 @@ time until the first word appears.
 
 ![Insights page: totals, unanswered questions and unhelpful answers](docs/insights.png)
 
+## Turn those questions into tests
+
+A question that went wrong is a good test case. Two commands turn the question log into cases for
+[prompt-gate](https://github.com/omarjesusperezortiz/prompt-gate), which checks if a new prompt
+makes the answers worse. A person works in the middle.
+
+```bash
+cd backend
+uv run python -m docs_chat.cases draft --out drafts.json
+# open drafts.json: fill in `answerable` and `facts`, and remove personal data
+uv run python -m docs_chat.cases export drafts.json --out cases.json
+```
+
+`draft` picks questions that were voted down, refused, answered without a citation or asked more
+than once. It says why, and shows the answer and the sources. It does not guess the right answer.
+Entries you do not touch are left out of the export.
+
+**A real example.** Asked "How do I switch off HTTP/1.1 and use only HTTP/2?", the app explained how
+to turn HTTP/2 on. That does not switch HTTP/1.1 off. HTTPX has an option for it (`http1=False`),
+but no source mentions it, so `export` refused that fact. The right reply from these docs is "I don't
+know", and that is now the test.
+
+**One test run.** 19 questions gave 13 cases: 8 with an answer in the sources and 5 without. An AI
+agent wrote the questions and did the review, so this shows that the steps work, not what readers ask.
+
+| Prompt in prompt-gate | Expected facts | Cites a source | Says "I don't know" | Gate |
+|---|---|---|---|---|
+| Current | 8 of 8 | 1 of 8 | 3 of 5 | |
+| `shorter.txt` | 7 of 8 | 1 of 8 | 0 of 5 | FAIL |
+| `cite-first.txt` | 8 of 8 | 5 of 8 | 2 of 5 | FAIL |
+
+With this few cases every difference could be luck, and the report says so. All files are in
+[`eval/cases-from-logs`](eval/cases-from-logs).
+
+**Limits**
+
+- The log keeps questions and answers as they are. Drafts hide e-mail addresses and long tokens with
+  a digit, but not names, phone numbers or addresses. A person must check before sharing a draft.
+- Only exact repeats are grouped. The same question in other words gives two drafts.
+- The cases test the answer prompt with the saved sources. They do not test the search or the
+  yes/no check that runs before the answer.
+- The facts are words to look for. An answer can contain them and still be wrong.
+- Questions logged before this feature have no saved sources, so they are skipped.
+
 ## Does it work?
 
 Tested on the real [HTTPX](https://github.com/encode/httpx) documentation (22 files, 231 chunks).
@@ -169,7 +213,8 @@ This is a local demo. Review these alerts before putting it on a public server.
 
 No chat memory (each question stands alone) and no cloud deployment. There is also **no login**:
 anyone who can reach the server can read `/api/insights`, which contains what readers typed.
-Protect that route before putting this online.
+Protect that route before putting this online. The log file also keeps the full answers and their
+sources, and nothing deletes old rows.
 
 I first built the same idea without a framework, to understand each part:
 [mini-rag](https://github.com/omarjesusperezortiz/mini-rag).
