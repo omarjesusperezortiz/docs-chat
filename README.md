@@ -121,6 +121,17 @@ cd backend && uv run python ../eval/run.py   # the evaluation, needs Ollama (abo
 The explainer is code too: [`video/index.html`](video/index.html), rendered with
 [HyperFrames](https://github.com/heygen-com/hyperframes) (`cd video && npm run render`).
 
+## Security alerts
+
+GitHub lists open alerts for two dependencies, `chromadb` and `orjson`. On 28 December 2026
+neither had a fixed release.
+
+- **chromadb:** the alerts are about its HTTP server. This project never starts that server: it
+  uses Chroma inside the Python process, with files on disk.
+- **orjson:** installed by Chroma. I checked a normal question and the app made no calls to it.
+
+This is a local demo. Review these alerts before putting it on a public server.
+
 ## Not included
 
 No login, no chat memory (each question stands alone), no cloud deployment.
