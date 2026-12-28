@@ -13,11 +13,13 @@ That is the real problem with chatting with documentation: a wrong answer looks 
 like a right one. docs-chat is built around that problem:
 
 - **Every citation opens.** Click `[1]` and read the exact section the model was given.
-- **Weak match, no answer.** If the docs do not cover the question, the model is never called.
+- **Weak match, one question first.** If the best section scores low, the model must first say
+  whether the sources contain the answer. If not, the reader gets "I don't know".
 - **No citation, visible warning.** The invented `response.html()` above is a real answer from
-  this project's evaluation. It cited nothing, so the UI flags it.
-- **Measured, not assumed.** 40 test questions, 14 of them with no answer in the docs.
-  The failures are listed below too.
+  this project. It cited nothing, so the UI flags it.
+- **The gaps become a to-do list.** Every unanswered question is counted, so the docs team can
+  see what to write next.
+- **Measured, not assumed.** 100 questions, and the failures are listed below too.
 
 It runs on your machine, with no API key: LangChain, FastAPI, Chroma, Ollama and React.
 
@@ -25,39 +27,65 @@ It runs on your machine, with no API key: LangChain, FastAPI, Chroma, Ollama and
 
 ![Asking two questions: one is answered with a source, the other is refused](docs/demo.gif)
 
+## Put it on any website
+
+One script tag. The widget lives in a shadow root, so the website's CSS cannot break it.
+
+```html
+<script src="https://your-server/ask-ai.js" data-title="Ask the docs"
+        data-examples="How do I start?|Is it free?" defer></script>
+```
+
+![The widget open on a page with very different styles](docs/widget.png)
+
+List the websites that may use it in `DOCS_CHAT_ORIGINS`, separated by commas.
+
+## See what the docs are missing
+
+`/insights.html` shows the questions that got no answer, the answers readers voted down, and the
+time until the first word appears.
+
+![Insights page: totals, unanswered questions and unhelpful answers](docs/insights.png)
+
 ## Does it work?
 
 Tested on the real [HTTPX](https://github.com/encode/httpx) documentation (22 files, 231 chunks).
 
-**Finding the right section** (26 questions that the docs answer)
+**Answering** (44 new questions, Llama 3.2 3B running locally)
+
+| | First version: score only | Now: score + check |
+|---|---|---|
+| Has an answer: contains the expected facts | 24 of 28 | **26 of 28** |
+| Has an answer: wrongly refused | 4 of 28 | **1 of 28** |
+| No answer in the docs: correctly refused | **16 of 16** | 15 of 16 |
+| First word appears after (median, busy Apple M4) | **1.4 s** | 1.9 s |
+
+**Finding the right section** (54 questions, two test sets)
 
 | Search | Right section first | Right section in top 4 |
 |---|---|---|
-| Vector only | 73% | 92% |
-| Keyword only (BM25) | 77% | 92% |
-| Both, merged | 77% | 100% |
-| **Both, merged, then reranked** | **96%** | **100%** |
-
-**Answering** (Llama 3.2 3B, running locally)
-
-| | Result |
-|---|---|
-| Questions with an answer: contains the expected facts | 21 of 26 |
-| Questions with an answer: wrongly refused | 5 of 26 |
-| Questions without an answer: correctly refused | 13 of 14 |
+| Vector only | 81% | 93% |
+| Keyword only (BM25) | 65% | 85% |
+| Both, merged | 76% | 96% |
+| **Both, merged, then reranked** | **91%** | **98%** |
 
 **What goes wrong**
 
-- **It is too cautious.** All 5 misses are refusals, and in all 5 the right section had been
-  found. The reranker gave it a low score, so the threshold blocked it. "Why am I getting a
-  301 instead of the final page?" is one: the docs talk about redirects, not about 301.
-- **It forgets to cite.** 5 of the 21 good answers had no citation, so they show the warning too.
-- **The check is simple.** It looks for expected words. At least one of the 21
-  should not count: the `.netrc` answer names the right class but shows different code.
-- **It is a small test**, on one set of docs. One question moves a result by about 4 points.
+- **The word check is too kind.** Read by hand, 3 of the 26 "correct" answers are wrong: two
+  invent code (`httpx.SSE()`, `trustme.generate_ca_bundle()`), and one says an async client
+  closes itself.
+- **It often forgets to cite.** Only 12 of its 27 answers to these questions had a citation, so
+  the warning appears more than it should. A bigger model or a better prompt is the next step.
+- **The check can be fooled.** It let one question through that the docs do not answer
+  (following `robots.txt`), and the model invented a `robots` parameter.
+- **The reranker helped less the second time.** On the first test set it moved "right section
+  first" from 73% to 96%. On the second, vector search alone got 89% and the full pipeline 86%.
+  The table above joins both.
+- **It is a small test** on one set of docs. One question moves a result by about 4 points.
 
-The threshold was chosen on 16 separate questions and was not adjusted after seeing these
-results. Every answer is in [`eval/results.json`](eval/results.json).
+The threshold was chosen on 56 other questions. The 44 test questions were written before trying
+the change and nothing was adjusted after seeing the results. Every answer is in
+[`eval/results.json`](eval/results.json).
 
 ## How it works
 
@@ -68,9 +96,11 @@ flowchart TD
     V --> M[Merge]
     K --> M
     M --> R[Reranker<br/>scores each match]
-    R --> G{Good enough?}
-    G -- no --> N["I don't know"]
-    G -- yes --> L[LLM writes<br/>from 4 sources]
+    R --> G{Strong match?}
+    G -- yes --> L
+    G -- no --> K2{"Ask the model:<br/>do the sources answer it?"}
+    K2 -- no --> N["I don't know"]
+    K2 -- yes --> L[LLM writes<br/>from 4 sources]
     L --> C{Cites a source?}
     C -- yes --> A[Answer + sources]
     C -- no --> W[Answer + warning]
@@ -100,6 +130,9 @@ npm install
 npm run dev                      # http://localhost:5173
 ```
 
+Or build it once with `npm run build`, and the Python server gives out everything on
+http://localhost:8000: the chat, `/insights.html`, `/widget-demo.html` and `/ask-ai.js`.
+
 The first question is slow because it loads the models. After that, answers took about
 2 seconds on an Apple M4.
 
@@ -115,7 +148,7 @@ providers need their package installed. Only `llama3.2:3b` has been tested.
 ```bash
 cd backend && uv run pytest              # fast, no models needed
 cd frontend && npm test
-cd backend && uv run python ../eval/run.py   # the evaluation, needs Ollama (about 2 minutes)
+cd backend && uv run python ../eval/run.py   # the evaluation, needs Ollama (a few minutes)
 ```
 
 The explainer is code too: [`video/index.html`](video/index.html), rendered with
@@ -134,7 +167,9 @@ This is a local demo. Review these alerts before putting it on a public server.
 
 ## Not included
 
-No login, no chat memory (each question stands alone), no cloud deployment.
+No chat memory (each question stands alone) and no cloud deployment. There is also **no login**:
+anyone who can reach the server can read `/api/insights`, which contains what readers typed.
+Protect that route before putting this online.
 
 I first built the same idea without a framework, to understand each part:
 [mini-rag](https://github.com/omarjesusperezortiz/mini-rag).

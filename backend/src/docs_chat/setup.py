@@ -10,9 +10,11 @@ from docs_chat.retrieval import HybridRetriever, Reranker
 ROOT = Path(__file__).resolve().parents[3]
 DOCS_DIR = Path(os.getenv("DOCS_CHAT_DOCS", ROOT / "corpus" / "httpx"))
 INDEX_DIR = Path(os.getenv("DOCS_CHAT_INDEX", ROOT / ".index"))
+WEB_DIR = ROOT / "frontend" / "dist"
+LOG_FILE = Path(os.getenv("DOCS_CHAT_LOG", ROOT / ".data" / "questions.db"))
 CHAT_MODEL = os.getenv("DOCS_CHAT_MODEL", "ollama:llama3.2:3b")
 # Chosen on the `dev` questions by eval/run.py.
-MIN_SCORE = float(os.getenv("DOCS_CHAT_MIN_SCORE", "0.63"))
+MIN_SCORE = float(os.getenv("DOCS_CHAT_MIN_SCORE", "0.95"))
 
 EMBEDDING_MODEL = "BAAI/bge-small-en-v1.5"
 RERANK_MODEL = "cross-encoder/ms-marco-MiniLM-L-6-v2"

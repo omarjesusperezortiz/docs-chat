@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Widget demo | docs-chat</title>
+    <style>
+      /* Loud styles on purpose: none of them should reach the widget. */
+      body {
+        max-width: 640px;
+        margin: 3rem auto;
+        padding: 0 1rem;
+        font: 20px/1.7 Georgia, serif;
+        color: #2b1d0e;
+        background: #fff8ec;
+      }
+      button,
+      input {
+        font-family: "Comic Sans MS", cursive;
+        text-transform: uppercase;
+        border: 4px dashed crimson;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Somebody else's website</h1>
+    <p>
+      This page has its own fonts, colors and very ugly buttons. The <b>Ask AI</b> button in the
+      corner comes from one script tag and is not affected by them.
+    </p>
+    <button>An ugly button</button>
+    <script
+      src="/ask-ai.js"
+      data-title="Ask the HTTPX docs"
+      data-examples="How do I turn on HTTP/2?|How do I upload a file?"
+      defer
+    ></script>
+  </body>
+</html>

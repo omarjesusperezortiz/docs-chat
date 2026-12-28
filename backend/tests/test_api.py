@@ -1,8 +1,10 @@
 import json
 
+import pytest
 from fastapi.testclient import TestClient
 
 from docs_chat.api import create_app
+from docs_chat.log import QuestionLog
 
 
 class FakeChat:
@@ -17,23 +19,80 @@ class BrokenChat:
         raise ConnectionError("ollama is not running")
 
 
-def post(chat, body):
-    return TestClient(create_app(lambda: chat)).post("/api/chat", json=body)
+@pytest.fixture
+def log(tmp_path):
+    return QuestionLog(tmp_path / "log.db")
 
 
-def test_chat_streams_one_json_event_per_line():
-    response = post(FakeChat(), {"question": "hi"})
+def client(chat, log, origins=None):
+    return TestClient(create_app(lambda: chat, log, origins))
+
+
+def ask(chat, log, question="hi"):
+    response = client(chat, log).post("/api/chat", json={"question": question})
+    return response, [json.loads(line) for line in response.text.splitlines()]
+
+
+def test_chat_streams_one_json_event_per_line(log):
+    response, events = ask(FakeChat(), log)
     assert response.headers["content-type"].startswith("application/x-ndjson")
-    events = [json.loads(line) for line in response.text.splitlines()]
     assert events[0]["text"] == "echo hi"
-    assert events[1]["type"] == "done"
+    assert events[-1]["type"] == "done"
 
 
-def test_blank_question_is_rejected():
-    assert post(FakeChat(), {"question": "   "}).status_code == 422
+def test_blank_question_is_rejected(log):
+    response = client(FakeChat(), log).post("/api/chat", json={"question": "   "})
+    assert response.status_code == 422
 
 
-def test_model_failure_becomes_an_error_event_without_internal_details():
-    last = json.loads(post(BrokenChat(), {"question": "hi"}).text.splitlines()[-1])
-    assert last["type"] == "error"
-    assert "ConnectionError" not in last["message"]
+def test_model_failure_becomes_an_error_event_without_internal_details(log):
+    _, events = ask(BrokenChat(), log)
+    assert events[-1]["type"] == "error"
+    assert "ConnectionError" not in events[-1]["message"]
+    assert log.summary()["by_status"] == {"error": 1}
+
+
+def test_question_is_logged_and_can_be_voted(log):
+    _, events = ask(FakeChat(), log)
+    api = client(FakeChat(), log)
+    assert api.post("/api/vote", json={"id": events[-1]["id"], "vote": -1}).status_code == 204
+    insights = api.get("/api/insights").json()
+    assert insights["votes"] == {"up": 0, "down": 1}
+    assert insights["median_first_token_ms"] >= 0
+
+
+def test_vote_errors(log):
+    api = client(FakeChat(), log)
+    assert api.post("/api/vote", json={"id": 99, "vote": 1}).status_code == 404
+    assert api.post("/api/vote", json={"id": 1, "vote": 5}).status_code == 422
+
+
+def test_reader_who_leaves_early_is_logged_as_stopped(log):
+    import asyncio
+
+    from docs_chat.api import ChatRequest
+
+    app = create_app(lambda: FakeChat(), log)
+    route = next(r for r in app.routes if getattr(r, "path", "") == "/api/chat")
+
+    async def read_one_line_and_leave():
+        body = route.endpoint(ChatRequest(question="hi")).body_iterator
+        await anext(body)
+        await body.aclose()
+
+    asyncio.run(read_one_line_and_leave())
+    import gc
+
+    gc.collect()
+    assert log.summary()["by_status"] == {"stopped": 1}
+
+
+def test_only_listed_websites_may_call_the_api(log):
+    api = client(FakeChat(), log, origins=["https://docs.example.com"])
+
+    def allowed(origin):
+        response = api.post("/api/chat", json={"question": "hi"}, headers={"Origin": origin})
+        return response.headers.get("access-control-allow-origin")
+
+    assert allowed("https://docs.example.com") == "https://docs.example.com"
+    assert allowed("https://evil.example.com") is None

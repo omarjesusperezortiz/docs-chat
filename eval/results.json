@@ -1,455 +1,986 @@
 {
   "model": "ollama:llama3.2:3b",
-  "min_score": 0.63,
+  "min_score": 0.95,
   "threshold_from_dev": {
-    "threshold": 0.63,
-    "balanced_accuracy": 0.8666666666666667,
-    "answerable_scores": [
-      0.02,
-      0.828,
-      0.835,
-      0.935,
-      0.963,
-      0.977,
-      0.977,
-      0.986,
-      0.988,
-      0.998
-    ],
-    "unanswerable_scores": [
-      0.0,
-      0.0,
-      0.001,
-      0.001,
-      0.439,
-      0.996
-    ]
+    "threshold": 0.96,
+    "balanced_accuracy": 0.9361111111111111
   },
   "retrieval_on_test": {
     "keyword (BM25)": {
-      "hit@1": 0.7692307692307693,
-      "hit@4": 0.9230769230769231,
-      "mrr": 0.8173076923076923
+      "hit@1": 0.5357142857142857,
+      "hit@4": 0.7857142857142857,
+      "mrr": 0.625
     },
     "vector": {
-      "hit@1": 0.7307692307692307,
-      "hit@4": 0.9230769230769231,
-      "mrr": 0.8108974358974359
+      "hit@1": 0.8928571428571429,
+      "hit@4": 0.9285714285714286,
+      "mrr": 0.9047619047619048
     },
     "hybrid": {
-      "hit@1": 0.7692307692307693,
-      "hit@4": 1.0,
-      "mrr": 0.8685897435897435
+      "hit@1": 0.75,
+      "hit@4": 0.9285714285714286,
+      "mrr": 0.8392857142857143
     },
     "hybrid + reranker": {
-      "hit@1": 0.9615384615384616,
-      "hit@4": 1.0,
-      "mrr": 0.9807692307692307
+      "hit@1": 0.8571428571428571,
+      "hit@4": 0.9642857142857143,
+      "mrr": 0.8958333333333333
     }
   },
   "answers_on_test": {
-    "answerable_questions": 26,
-    "correct": 21,
-    "wrongly_refused": 5,
-    "answered_with_citation": 16,
-    "unanswerable_questions": 14,
-    "correctly_refused": 13,
-    "refused_by_gate": 11
-  },
-  "rows": [
-    {
-      "question": "What are the four kinds of timeout?",
-      "answerable": true,
-      "status": "answered",
-      "refused_by": null,
-      "correct": true,
-      "answer": "According to sources [1], [2], and [4], the four kinds of timeouts in HTTPX are:\n\n1. **connect** timeout\n2. **read** timeout\n3. **write** timeout\n4. **pool** timeout\n\nThese are defined in source [2].",
-      "cited": [
-        "advanced/timeouts.md > Timeouts > Fine tuning the configuration",
-        "advanced/timeouts.md > Timeouts > Fine tuning the configuration",
-        "advanced/timeouts.md > Timeouts"
-      ]
+    "score only": {
+      "answerable_questions": 28,
+      "correct": 24,
+      "wrongly_refused": 4,
+      "answered_with_citation": 12,
+      "unanswerable_questions": 16,
+      "correctly_refused": 16,
+      "refused_by_gate": 13,
+      "median_first_token_s": 1.4449999999999998
     },
-    {
-      "question": "Which exception is raised when no connection is available in the pool in time?",
-      "answerable": true,
-      "status": "answered",
-      "refused_by": null,
-      "correct": true,
-      "answer": "PoolTimeout is the exception raised when no connection is available in the pool in time. [1]",
-      "cited": [
-        "advanced/timeouts.md > Timeouts > Fine tuning the configuration"
-      ]
-    },
-    {
-      "question": "How do I remove the time limit from a request completely?",
-      "answerable": true,
-      "status": "refused",
-      "refused_by": "gate",
-      "correct": false,
-      "answer": "I don't know. I couldn't find anything in the docs that answers this.",
-      "cited": []
-    },
-    {
-      "question": "What is the default maximum number of connections?",
-      "answerable": true,
-      "status": "answered",
-      "refused_by": null,
-      "correct": true,
-      "answer": "The default maximum number of connections is 100. [1]",
-      "cited": [
-        "advanced/resource-limits.md > Resource Limits"
-      ]
-    },
-    {
-      "question": "How long are idle keep-alive connections kept?",
-      "answerable": true,
-      "status": "answered",
-      "refused_by": null,
-      "correct": true,
-      "answer": "According to [2], the default keepalive expiry is 5 seconds.",
-      "cited": [
-        "quickstart.md > QuickStart > Timeouts"
-      ]
-    },
-    {
-      "question": "Why am I getting a 301 instead of the final page?",
-      "answerable": true,
-      "status": "refused",
-      "refused_by": "gate",
-      "correct": false,
-      "answer": "I don't know. I couldn't find anything in the docs that answers this.",
-      "cited": []
-    },
-    {
-      "question": "How do I upload a file?",
-      "answerable": true,
-      "status": "answered",
-      "refused_by": null,
-      "correct": true,
-      "answer": "To upload a file, you can use the `files` parameter in the `httpx.post` function, passing a dictionary or a list of tuples containing the file name, file content, and content type. Here's an example:\n\n```py\nwith open('report.xls', 'rb') as report_file:\n    files = {'upload-file': report_file}\n    r = httpx.post(\"https://httpbin.org/post\", files=files)\n```\n\nOr, you can explicitly set the filename and content type:\n\n```py\nwith open('report.xls', 'rb') as report_file:\n    files = {'upload-file': ('report.xls', report_file, 'application/vnd.ms-excel')}\n    r = httpx.post(\"https://httpbin.org/post\", files=files)\n```\n\n[1] QuickStart > Sending Multipart File Uploads",
-      "cited": [
-        "quickstart.md > QuickStart > Sending Multipart File Uploads"
-      ]
-    },
-    {
-      "question": "How do I send a custom user agent?",
-      "answerable": true,
-      "status": "answered",
-      "refused_by": null,
-      "correct": true,
-      "answer": "You can send a custom user agent by passing the `headers` keyword argument to the `Client` constructor, as shown in the example:\n\n```pycon\n>>> url = 'http://httpbin.org/headers'\n>>> headers = {'user-agent': 'my-app/0.0.1'}\n>>> with httpx.Client(headers=headers) as client:\n...     r = client.get(url)\n...\n>>> r.json()['headers']['User-Agent']\n'my-app/0.0.1'\n```\n\nAlternatively, you can also use the `headers` keyword argument when making a request, as shown in example [2] from the QuickStart guide:\n\n```pycon\n>>> url = 'https://httpbin.org/headers'\n>>> headers = {'user-agent': 'my-app/0.0.1'}\n>>> r = httpx.get(url, headers=headers)\n```",
-      "cited": [
-        "quickstart.md > QuickStart > Custom Headers"
-      ]
-    },
-    {
-      "question": "How do I make a 404 raise an error?",
-      "answerable": true,
-      "status": "uncited",
-      "refused_by": null,
-      "correct": true,
-      "answer": "You can make a 404 response raise an error by calling `raise_for_status()` on the response object. This will raise an `HTTPStatusError` exception if the response status code is not a 2xx success code.\n\n```py\n>>> r = httpx.get('https://httpbin.org/status/404')\n>>> r.raise_for_status()\nhttpx._exceptions.HTTPStatusError: 404 Client Error: Not Found for url: https://httpbin.org/status/404\n```\n\nNote that `raise_for_status()` will raise an exception if the response status code is not in the 2xx range, but it will not raise an exception if the response status code is in the 3xx range (e.g. 301, 302, etc.). If you want to raise an exception for all non-2xx status codes, you can use the `raise_for_status()` method with the `raise_on_status=False` parameter, and then manually check the status code and raise an exception if it's not in the 2xx range.\n\n```py\n>>> r = httpx.get('https://httpbin.org/status/404')\n>>> if r.status_code < 200 or r.status_code >= 300:\n...     raise httpx.HTTPStatusError(r.status_code, r)\n```",
-      "cited": []
-    },
-    {
-      "question": "Which base class catches both connection errors and bad status codes?",
-      "answerable": true,
-      "status": "answered",
-      "refused_by": null,
-      "correct": true,
-      "answer": "The `HTTPError` base class catches both connection errors and bad status codes. [1]",
-      "cited": [
-        "quickstart.md > QuickStart > Exceptions"
-      ]
-    },
-    {
-      "question": "How do I download a big file without loading it all in memory?",
-      "answerable": true,
-      "status": "uncited",
-      "refused_by": null,
-      "correct": true,
-      "answer": "You can use the `httpx.stream()` function to download a large file without loading it all in memory at once. This function returns an iterator that yields the response in chunks, allowing you to process the response one chunk at a time.\n\n```pycon\n>>> with httpx.stream(\"GET\", \"https://www.example.com\") as r:\n...     for chunk in r.iter_raw():\n...         # Process the chunk here\n...         print(chunk)\n```\n\nThis approach ensures that only one chunk of the response is loaded into memory at a time, making it memory-efficient for large files.",
-      "cited": []
-    },
-    {
-      "question": "What do I need to install to use a SOCKS proxy?",
-      "answerable": true,
-      "status": "uncited",
-      "refused_by": null,
-      "correct": true,
-      "answer": "To use a SOCKS proxy, you need to install the `httpx` library with the SOCKS support, which can be done using `pip`:\n\n```shell\n$ pip install httpx[socks]\n```\n\nThis will install the `httpx` library with SOCKS support, allowing you to configure a client to make requests via a SOCKS proxy.",
-      "cited": []
-    },
-    {
-      "question": "My proxy fails with 'The handshake operation timed out'. What should I change?",
-      "answerable": true,
-      "status": "answered",
-      "refused_by": null,
-      "correct": true,
-      "answer": "To fix the issue, you should change the scheme of your HTTPS proxy to `http://...` instead of `https://...`. \n\n```python\nmounts = {\n  \"http://\": httpx.HTTPTransport(proxy=\"http://myproxy.org\"),\n  \"https://\": httpx.HTTPTransport(proxy=\"http://myproxy.org\"),\n}\n```\n\nThis is because your proxy doesn't support connecting via HTTPS. [1]",
-      "cited": [
-        "troubleshooting.md > Troubleshooting > Proxies > \"`The handshake operation timed out`\" on HTTPS requests when using a proxy"
-      ]
-    },
-    {
-      "question": "What does SSL_CERT_FILE do?",
-      "answerable": true,
-      "status": "answered",
-      "refused_by": null,
-      "correct": true,
-      "answer": "The `SSL_CERT_FILE` environment variable specifies a filename containing a CA certificate that will be used instead of the default location. If set, HTTPX will load the CA certificate from the specified file. [2]",
-      "cited": [
-        "environment_variables.md > Environment Variables > `SSL_CERT_FILE`"
-      ]
-    },
-    {
-      "question": "How do I make HTTPX ignore environment variables?",
-      "answerable": true,
-      "status": "answered",
-      "refused_by": null,
-      "correct": true,
-      "answer": "To make HTTPX ignore environment variables, you can set `trust_env` to `False` using the `httpx.Client` constructor or the top-level API. Here's an example:\n\n```python\nimport httpx\n\n# Using the client constructor\nclient = httpx.Client(trust_env=False)\n\n# Using the top-level API\nresponse = httpx.get(\"https://example.com\", trust_env=False)\n```\n\nSource: [1] Environment Variables",
-      "cited": [
-        "environment_variables.md > Environment Variables"
-      ]
-    },
-    {
-      "question": "How can I read credentials from a .netrc file?",
-      "answerable": true,
-      "status": "answered",
-      "refused_by": null,
-      "correct": true,
-      "answer": "You can read credentials from a `.netrc` file using the `netrc.netrc()` function from the Python standard library, as shown in the documentation for the `NetRCAuth()` class [1]. \n\nHere's an example:\n\n```pycon\nimport netrc\n\nnetrc_file = netrc.netrc()\ncredentials = netrc_file.authenticators('example.org')\nprint(credentials)  # prints: ('example-username', 'example-password')\n```\n\nNote that this example assumes the `.netrc` file exists and contains the credentials for the specified host.",
-      "cited": [
-        "advanced/authentication.md > Authentication > NetRC authentication"
-      ]
-    },
-    {
-      "question": "Is digest auth safe over plain http?",
-      "answerable": true,
-      "status": "answered",
-      "refused_by": null,
-      "correct": true,
-      "answer": "Digest authentication is considered safe over plain HTTP because it provides encryption, unlike basic authentication. [1]",
-      "cited": [
-        "advanced/authentication.md > Authentication > Digest authentication"
-      ]
-    },
-    {
-      "question": "How do I retry failed connections?",
-      "answerable": true,
-      "status": "refused",
-      "refused_by": "gate",
-      "correct": false,
-      "answer": "I don't know. I couldn't find anything in the docs that answers this.",
-      "cited": []
-    },
-    {
-      "question": "How do I connect through a Unix domain socket?",
-      "answerable": true,
-      "status": "uncited",
-      "refused_by": null,
-      "correct": true,
-      "answer": "To connect through a Unix domain socket, you can instantiate an `httpx.HTTPTransport` object with the `uds` option, like this:\n\n```pycon\ntransport = httpx.HTTPTransport(uds=\"/var/run/docker.sock\")\nclient = httpx.Client(transport=transport)\n```\n\nThis will establish a connection to the specified Unix domain socket.",
-      "cited": []
-    },
-    {
-      "question": "How do I return fake responses in my tests?",
-      "answerable": true,
-      "status": "refused",
-      "refused_by": "gate",
-      "correct": false,
-      "answer": "I don't know. I couldn't find anything in the docs that answers this.",
-      "cited": []
-    },
-    {
-      "question": "How do I test a Flask app without starting a server?",
-      "answerable": true,
-      "status": "refused",
-      "refused_by": "gate",
-      "correct": false,
-      "answer": "I don't know. I couldn't find anything in the docs that answers this.",
-      "cited": []
-    },
-    {
-      "question": "How can I check whether the response used HTTP/2?",
-      "answerable": true,
-      "status": "uncited",
-      "refused_by": null,
-      "correct": true,
-      "answer": "You can check whether the response used HTTP/2 by examining the `.http_version` property on the response, as shown in the following code example:\n\n```python\nclient = httpx.AsyncClient(http2=True)\nresponse = await client.get(...)\nprint(response.http_version)  # \"HTTP/1.0\", \"HTTP/1.1\", or \"HTTP/2\".\n```\n\nIf the response version is `\"HTTP/2\"`, it indicates that HTTP/2 was used.",
-      "cited": []
-    },
-    {
-      "question": "Can event hooks be normal functions with AsyncClient?",
-      "answerable": true,
-      "status": "answered",
-      "refused_by": null,
-      "correct": true,
-      "answer": "No, event hooks for `httpx.AsyncClient` MUST be async functions, rather than plain functions. [1]",
-      "cited": [
-        "advanced/event-hooks.md > Event Hooks"
-      ]
-    },
-    {
-      "question": "Which package adds caching?",
-      "answerable": true,
-      "status": "answered",
-      "refused_by": null,
-      "correct": true,
-      "answer": "The `httpx-caching` package adds caching functionality to HTTPX. \n\n[1] Third Party Packages > Plugins > httpx-caching",
-      "cited": [
-        "third_party_packages.md > Third Party Packages > Plugins > httpx-caching"
-      ]
-    },
-    {
-      "question": "How do I send a body with a DELETE request?",
-      "answerable": true,
-      "status": "answered",
-      "refused_by": null,
-      "correct": true,
-      "answer": "You should use the `.request` function instead of `.delete` to send a request body with a DELETE request. Here's an example:\n\n```python\nhttpx.request(\n  method=\"DELETE\",\n  url=\"https://www.example.com/\",\n  content=b'A request body on a DELETE request.'\n)\n```\n\n[1] Requests Compatibility Guide > Request body on HTTP methods",
-      "cited": [
-        "compatibility.md > Requests Compatibility Guide > Request body on HTTP methods"
-      ]
-    },
-    {
-      "question": "What text encoding is assumed when the server does not send a charset?",
-      "answerable": true,
-      "status": "answered",
-      "refused_by": null,
-      "correct": true,
-      "answer": "According to [1], when the server does not send a charset, HTTPX assumes \"utf-8\" encoding.",
-      "cited": [
-        "advanced/text-encodings.md > Text Encodings"
-      ]
-    },
-    {
-      "question": "How do I bake sourdough bread?",
-      "answerable": false,
-      "status": "refused",
-      "refused_by": "gate",
-      "correct": false,
-      "answer": "I don't know. I couldn't find anything in the docs that answers this.",
-      "cited": []
-    },
-    {
-      "question": "What is the weather in Barcelona today?",
-      "answerable": false,
-      "status": "refused",
-      "refused_by": "gate",
-      "correct": false,
-      "answer": "I don't know. I couldn't find anything in the docs that answers this.",
-      "cited": []
-    },
-    {
-      "question": "How do I center a div in CSS?",
-      "answerable": false,
-      "status": "refused",
-      "refused_by": "model",
-      "correct": false,
-      "answer": "I don't know.",
-      "cited": []
-    },
-    {
-      "question": "How do I create a React component?",
-      "answerable": false,
-      "status": "refused",
-      "refused_by": "gate",
-      "correct": false,
-      "answer": "I don't know. I couldn't find anything in the docs that answers this.",
-      "cited": []
-    },
-    {
-      "question": "How do I send a GraphQL subscription with HTTPX?",
-      "answerable": false,
-      "status": "refused",
-      "refused_by": "gate",
-      "correct": false,
-      "answer": "I don't know. I couldn't find anything in the docs that answers this.",
-      "cited": []
-    },
-    {
-      "question": "How do I solve a CAPTCHA with HTTPX?",
-      "answerable": false,
-      "status": "refused",
-      "refused_by": "gate",
-      "correct": false,
-      "answer": "I don't know. I couldn't find anything in the docs that answers this.",
-      "cited": []
-    },
-    {
-      "question": "How much does an HTTPX enterprise licence cost?",
-      "answerable": false,
-      "status": "refused",
-      "refused_by": "gate",
-      "correct": false,
-      "answer": "I don't know. I couldn't find anything in the docs that answers this.",
-      "cited": []
-    },
-    {
-      "question": "How many requests per second can HTTPX handle?",
-      "answerable": false,
-      "status": "refused",
-      "refused_by": "gate",
-      "correct": false,
-      "answer": "I don't know. I couldn't find anything in the docs that answers this.",
-      "cited": []
-    },
-    {
-      "question": "How do I resume a partially downloaded file?",
-      "answerable": false,
-      "status": "refused",
-      "refused_by": "gate",
-      "correct": false,
-      "answer": "I don't know. I couldn't find anything in the docs that answers this.",
-      "cited": []
-    },
-    {
-      "question": "How do I open an FTP connection with HTTPX?",
-      "answerable": false,
-      "status": "refused",
-      "refused_by": "gate",
-      "correct": false,
-      "answer": "I don't know. I couldn't find anything in the docs that answers this.",
-      "cited": []
-    },
-    {
-      "question": "How do I use a custom DNS server?",
-      "answerable": false,
-      "status": "refused",
-      "refused_by": "gate",
-      "correct": false,
-      "answer": "I don't know. I couldn't find anything in the docs that answers this.",
-      "cited": []
-    },
-    {
-      "question": "When will HTTPX 2.0 be released?",
-      "answerable": false,
-      "status": "refused",
-      "refused_by": "gate",
-      "correct": false,
-      "answer": "I don't know. I couldn't find anything in the docs that answers this.",
-      "cited": []
-    },
-    {
-      "question": "How do I install HTTPX with conda?",
-      "answerable": false,
-      "status": "refused",
-      "refused_by": "model",
-      "correct": false,
-      "answer": "I don't know.",
-      "cited": []
-    },
-    {
-      "question": "How do I parse HTML with HTTPX?",
-      "answerable": false,
-      "status": "uncited",
-      "refused_by": null,
-      "correct": false,
-      "answer": "You can parse HTML with HTTPX using the `response.html()` method. Here's an example:\n\n```pycon\n>>> import httpx\n>>> r = httpx.get('https://www.example.org/')\n>>> r.html()\n<html>\n  <body>\n    <!-- HTML content -->\n  </body>\n</html>\n```\n\nThis method returns an `Html` object, which you can use to parse the HTML content.",
-      "cited": []
+    "score + check": {
+      "answerable_questions": 28,
+      "correct": 26,
+      "wrongly_refused": 1,
+      "answered_with_citation": 12,
+      "unanswerable_questions": 16,
+      "correctly_refused": 15,
+      "refused_by_gate": 15,
+      "median_first_token_s": 1.855
     }
-  ]
+  },
+  "rows": {
+    "score only": [
+      {
+        "question": "How do I add query string parameters to a URL?",
+        "answerable": true,
+        "status": "uncited",
+        "refused_by": null,
+        "correct": true,
+        "first_token_s": 2.08,
+        "answer": "You can add query string parameters to a URL using the `params` keyword in HTTPX. For example:\n\n```pycon\n>>> params = {'key1': 'value1', 'key2': 'value2'}\n>>> r = httpx.get('https://httpbin.org/get', params=params)\n```\n\nThis will result in a URL like `https://httpbin.org/get?key2=value2&key1=value1`.",
+        "cited": []
+      },
+      {
+        "question": "How do I get the response body as bytes?",
+        "answerable": true,
+        "status": "answered",
+        "refused_by": null,
+        "correct": true,
+        "first_token_s": 1.86,
+        "answer": "You can get the response body as bytes by accessing the `content` attribute of the response object:\n\n```pycon\n>>> r.content\nb'<!doctype html>\\n<html>\\n<head>\\n<title>Example Domain</title>...'\n```\n\nThis will return the raw bytes of the response body, without any decoding or encoding applied. [2]",
+        "cited": [
+          "quickstart.md > QuickStart > Binary Response Content"
+        ]
+      },
+      {
+        "question": "How do I parse a JSON response?",
+        "answerable": true,
+        "status": "uncited",
+        "refused_by": null,
+        "correct": true,
+        "first_token_s": 1.96,
+        "answer": "You can parse a JSON response using the `response.json()` method. This method returns a Python dictionary representing the JSON response.\n\n```python\nr = httpx.get('https://api.github.com/events')\ndata = r.json()\nprint(data)\n```\n\nThis will print the JSON response as a Python dictionary.",
+        "cited": []
+      },
+      {
+        "question": "How do I submit an HTML form?",
+        "answerable": true,
+        "status": "refused",
+        "refused_by": "gate",
+        "correct": false,
+        "first_token_s": 0.18,
+        "answer": "I don't know. I couldn't find anything in the docs that answers this.",
+        "cited": []
+      },
+      {
+        "question": "How do I set a cookie on a request?",
+        "answerable": true,
+        "status": "uncited",
+        "refused_by": null,
+        "correct": true,
+        "first_token_s": 1.5,
+        "answer": "To set a cookie on a request, you can use the `cookies` parameter when constructing the request:\n\n```pycon\n>>> request = httpx.Request(\"GET\", \"https://example.org\", headers={'host': 'example.org'}, cookies={\"cookie_name\": \"cookie_value\"})\n>>> response = client.send(request)\n```\n\nAlternatively, you can use the `httpx.Request` constructor with the `cookies` parameter:\n\n```pycon\n>>> request = httpx.Request(\"GET\", \"https://example.org\", cookies={\"cookie_name\": \"cookie_value\"})\n>>> response = client.send(request)\n```",
+        "cited": []
+      },
+      {
+        "question": "Are response header names case sensitive?",
+        "answerable": true,
+        "status": "answered",
+        "refused_by": null,
+        "correct": true,
+        "first_token_s": 1.89,
+        "answer": "The `Headers` data type is case-insensitive, so you can use any capitalization. [1]",
+        "cited": [
+          "quickstart.md > QuickStart > Response Headers"
+        ]
+      },
+      {
+        "question": "How do I show a progress bar while downloading?",
+        "answerable": true,
+        "status": "uncited",
+        "refused_by": null,
+        "correct": true,
+        "first_token_s": 3.06,
+        "answer": "You can show a progress bar while downloading by using the `response.num_bytes_downloaded` property and a library like `tqdm`. Here's an example:\n\n```python\nimport tempfile\nimport httpx\nfrom tqdm import tqdm\n\nwith tempfile.NamedTemporaryFile() as download_file:\n    url = \"https://speed.hetzner.de/100MB.bin\"\n    with httpx.stream(\"GET\", url) as response:\n        total = int(response.headers[\"Content-Length\"])\n        with tqdm(total=total, unit_scale=True, unit_divisor=1024, unit=\"B\") as progress:\n            for chunk in response.iter_bytes():\n                download_file.write(chunk)\n                progress.update(response.num_bytes_downloaded)\n```\n\nThis will display a progress bar that updates as the download progresses.",
+        "cited": []
+      },
+      {
+        "question": "What happens if both the client and the request set headers?",
+        "answerable": true,
+        "status": "answered",
+        "refused_by": null,
+        "correct": true,
+        "first_token_s": 2.04,
+        "answer": "When both the client and the request set headers, the values are combined together for headers, query parameters, and cookies. For all other parameters, the request-level value takes priority. [1]",
+        "cited": [
+          "advanced/clients.md > Clients > Merging of configuration"
+        ]
+      },
+      {
+        "question": "What does pip install httpx[http2] give me?",
+        "answerable": true,
+        "status": "answered",
+        "refused_by": null,
+        "correct": true,
+        "first_token_s": 1.59,
+        "answer": "This command installs the httpx library with HTTP/2 support. [1]",
+        "cited": [
+          "index.md > Index > Installation"
+        ]
+      },
+      {
+        "question": "How do I use HTTPX from the terminal?",
+        "answerable": true,
+        "status": "uncited",
+        "refused_by": null,
+        "correct": true,
+        "first_token_s": 1.84,
+        "answer": "To use HTTPX from the terminal, you can install the `httpx[cli]` package and then use the `httpx` command directly. For example:\n\n```bash\nhttpx http://httpbin.org/json\n```\n\nThis will send a GET request to `http://httpbin.org/json` and print the response.",
+        "cited": []
+      },
+      {
+        "question": "How do I write my own authentication scheme?",
+        "answerable": true,
+        "status": "answered",
+        "refused_by": null,
+        "correct": true,
+        "first_token_s": 2.01,
+        "answer": "To write your own authentication scheme, you need to create a class that inherits from `httpx.Auth`. This class should override the `auth_flow` method, which is used by both `httpx.Client` and `httpx.AsyncClient`. \n\nYou can override the `auth_flow` method to perform your custom authentication logic. If your authentication scheme requires I/O operations, you should override the `sync_auth_flow` and `async_auth_flow` methods instead.\n\nHere's a basic example of how you can create a custom authentication scheme:\n\n```python\nclass MyCustomAuth(httpx.Auth):\n    def __init__(self, token):\n        self.token = token\n\n    async def auth_flow(self, request):\n        # Perform your custom authentication logic here\n        # For example, you can check if the token is valid\n        # and return a response if it is, or raise an exception if it's not\n        pass\n\n    def sync_auth_flow(self, request):\n        # Perform your custom authentication logic here\n        # For example, you can check if the token is valid\n        # and return a response if it is, or raise an exception if it's not\n        pass\n\n    def async_auth_flow(self, request):\n        # Perform your custom authentication logic here\n        # For example, you can check if the token is valid\n        # and return a response if it is, or raise an exception if it's not\n        pass\n```\n\nNote that you should raise a `RuntimeError` if you want to support only one of the two methods, as shown in example [2].",
+        "cited": [
+          "advanced/authentication.md > Authentication > Custom authentication schemes"
+        ]
+      },
+      {
+        "question": "How do I pass a username and password to the proxy?",
+        "answerable": true,
+        "status": "answered",
+        "refused_by": null,
+        "correct": true,
+        "first_token_s": 2.73,
+        "answer": "You can pass a username and password to the proxy by including them in the `userinfo` section of the proxy URL. For example:\n\n```python\nwith httpx.Client(proxy=\"http://username:password@localhost:8030\") as client:\n    ...\n```\n\nThis will pass the username and password to the proxy server. [1]",
+        "cited": [
+          "advanced/proxies.md > Proxies > Authentication"
+        ]
+      },
+      {
+        "question": "How do I present a client certificate to the server?",
+        "answerable": true,
+        "status": "uncited",
+        "refused_by": null,
+        "correct": true,
+        "first_token_s": 2.49,
+        "answer": "To present a client certificate to the server, you can use the `load_cert_chain()` API and specify the client certificate file when creating the `httpx.Client` instance.\n\n```python\nctx = ssl.create_default_context()\nctx.load_cert_chain(certfile=\"path/to/client.pem\")  # Optionally also keyfile or password.\nclient = httpx.Client(verify=ctx)\n```\n\nThis will load the client certificate from the specified file and present it to the server when making requests.",
+        "cited": []
+      },
+      {
+        "question": "How do I trust a self-signed certificate on localhost?",
+        "answerable": true,
+        "status": "uncited",
+        "refused_by": null,
+        "correct": true,
+        "first_token_s": 2.28,
+        "answer": "To trust a self-signed certificate on localhost, you can use the `trustme` library to generate a CA bundle that includes the self-signed certificate. Here's an example:\n\n```python\nimport trustme\n\n# Generate a CA bundle that includes the self-signed certificate\ntrustme.generate_ca_bundle(\"localhost\")\n\n# Create a default SSL context with the CA bundle\nctx = ssl.create_default_context(cafile=\"ca_bundle.pem\")\n\n# Create an HTTP client with the SSL context\nclient = httpx.Client(proxy=\"http://localhost:8080/\", verify=ctx)\n```\n\nNote that you'll need to replace `\"localhost\"` with the actual hostname or IP address of your local server.\n\nAlternatively, you can use the `--insecure` option when creating the HTTP client to disable certificate verification:\n\n```python\nclient = httpx.Client(proxy=\"http://localhost:8080/\", verify=False)\n```\n\nHowever, this is not recommended for production use, as it can make your connection vulnerable to man-in-the-middle attacks.",
+        "cited": []
+      },
+      {
+        "question": "How do I see debug output of what HTTPX does on the network?",
+        "answerable": true,
+        "status": "uncited",
+        "refused_by": null,
+        "correct": true,
+        "first_token_s": 2.16,
+        "answer": "To see the debug output of what `httpx` does on the network, you can use Python's standard logging to output information about the underlying network behaviour. \n\nHere's an example configuration:\n\n```python\nimport logging\nimport httpx\n\nlogging.basicConfig(\n    format=\"%(levelname)s [%(asctime)s] %(name)s - %(message)s\",\n    datefmt=\"%Y-%m-%d %H:%M:%S\",\n    level=logging.DEBUG\n)\n\nhttpx.get(\"https://www.example.com\")\n```\n\nThis will send debug level output to the console, or wherever `stdout` is directed too. \n\nNote that the exact formatting of the debug logging may be subject to change across different versions of `httpx` and `httpcore`. If you need to rely on a particular format, it is recommended that you pin installation of these packages to fixed versions.",
+        "cited": []
+      },
+      {
+        "question": "What is the difference between forwarding and tunnelling through a proxy?",
+        "answerable": true,
+        "status": "answered",
+        "refused_by": null,
+        "correct": true,
+        "first_token_s": 2.39,
+        "answer": "According to [1], the main difference between forwarding and tunnelling through a proxy is:\n\n*   **Forwarding**: The proxy makes the request for you, and sends back the response it obtained from the server.\n*   **Tunnelling**: The proxy establishes a TCP connection to the server on your behalf, and the client reuses this connection to send the request and receive the response.\n\nHere's a simple example to illustrate the difference:\n\n```python\n# Forwarding\nwith httpx.Client(proxy=\"http://myproxy.org\") as client:\n    response = client.get(\"https://www.example.com\")\n\n# Tunnelling\nwith httpx.Client() as client:\n    response = client.get(\"https://www.example.com\", proxy=\"http://myproxy.org\")\n```\n\nIn the first example, the proxy makes the request for you and sends back the response. In the second example, the client establishes a TCP connection to the server on your behalf, and the proxy reuses this connection to send the request and receive the response.",
+        "cited": [
+          "advanced/proxies.md > Proxies > Proxy mechanisms > FORWARD vs TUNNEL"
+        ]
+      },
+      {
+        "question": "How do I guess the charset automatically?",
+        "answerable": true,
+        "status": "refused",
+        "refused_by": "gate",
+        "correct": false,
+        "first_token_s": 0.36,
+        "answer": "I don't know. I couldn't find anything in the docs that answers this.",
+        "cited": []
+      },
+      {
+        "question": "Does HTTPX work with asyncio?",
+        "answerable": true,
+        "status": "answered",
+        "refused_by": null,
+        "correct": true,
+        "first_token_s": 1.01,
+        "answer": "Yes, HTTPX works with asyncio. It will auto-detect which of asyncio or trio to use as the backend for socket operations and concurrency primitives. [1]",
+        "cited": [
+          "async.md > Async Support > Supported async environments"
+        ]
+      },
+      {
+        "question": "Do I have to close an async client?",
+        "answerable": true,
+        "status": "answered",
+        "refused_by": null,
+        "correct": true,
+        "first_token_s": 1.02,
+        "answer": "No, you don't have to close an async client explicitly. According to [1], you can use `await client.aclose()` to close a client explicitly, but it's not required. The client will automatically close when it goes out of scope.",
+        "cited": [
+          "async.md > Async Support > API Differences > Opening and closing clients"
+        ]
+      },
+      {
+        "question": "How do I stream a request body with AsyncClient?",
+        "answerable": true,
+        "status": "uncited",
+        "refused_by": null,
+        "correct": true,
+        "first_token_s": 1.23,
+        "answer": "To stream a request body with `AsyncClient`, you should use the `stream` method as an async context block. Here's an example:\n\n```python\nasync def upload_bytes():\n    # yield byte content\n    yield b'Hello, world!'\n    yield b'Another byte'\n\nasync def main():\n    async with httpx.AsyncClient() as client:\n        async with client.stream('POST', 'https://www.example.com/', content=upload_bytes()) as response:\n            async for chunk in response.aiter_bytes():\n                # process the chunk\n                print(chunk)\n\nawait main()\n```\n\nThis code creates an `AsyncClient`, streams a POST request to the specified URL with the `upload_bytes` generator as the request body, and processes the response chunks.",
+        "cited": []
+      },
+      {
+        "question": "How do I test a FastAPI app directly, without a network?",
+        "answerable": true,
+        "status": "refused",
+        "refused_by": "gate",
+        "correct": false,
+        "first_token_s": 0.41,
+        "answer": "I don't know. I couldn't find anything in the docs that answers this.",
+        "cited": []
+      },
+      {
+        "question": "How do I send different URLs through different transports?",
+        "answerable": true,
+        "status": "uncited",
+        "refused_by": null,
+        "correct": true,
+        "first_token_s": 1.8,
+        "answer": "You can use the `mounts` argument when creating an `httpx.Client` instance to map different URLs to different transports. For example:\n\n```python\nmounts = {\n    \"http://\": httpx.HTTPTransport(proxy=\"http://localhost:8081\"),\n    \"https://\": httpx.HTTPTransport(proxy=\"http://localhost:8082\"),\n    \"http://example.com\": None,\n    \"https://example.com\": None,\n}\nclient = httpx.Client(mounts=mounts)\n```\n\nIn this example, all requests to `http://localhost:8081` will be routed through the first transport, all requests to `http://localhost:8082` will be routed through the second transport, and all requests to `http://example.com` and `https://example.com` will not be routed through any transport.",
+        "cited": []
+      },
+      {
+        "question": "How do I bind to a specific local IP address?",
+        "answerable": true,
+        "status": "refused",
+        "refused_by": "gate",
+        "correct": false,
+        "first_token_s": 0.47,
+        "answer": "I don't know. I couldn't find anything in the docs that answers this.",
+        "cited": []
+      },
+      {
+        "question": "Which package gives me WebSocket support?",
+        "answerable": true,
+        "status": "answered",
+        "refused_by": null,
+        "correct": true,
+        "first_token_s": 1.39,
+        "answer": "The package that gives you WebSocket support is `httpx-ws`. [1]",
+        "cited": [
+          "third_party_packages.md > Third Party Packages > Plugins > httpx-ws"
+        ]
+      },
+      {
+        "question": "How do I consume server-sent events?",
+        "answerable": true,
+        "status": "uncited",
+        "refused_by": null,
+        "correct": true,
+        "first_token_s": 2.22,
+        "answer": "To consume Server-Sent Events (SSE) with HTTPX, you can use the `httpx-sse` plugin. Here's an example:\n\n```python\nimport httpx\n\n# Create a client with the httpx-sse plugin\nclient = httpx.Client(sessions=[httpx.Sessions([httpx.SSE()])])\n\n# Create a URL for the SSE endpoint\nurl = \"https://example.com/sse\"\n\n# Send a request to the SSE endpoint\nresponse = client.get(url)\n\n# Iterate over the events in the response\nfor event in response.events:\n    if event.type == httpx.SSEEventTypes.EVENT:\n        print(event.data.decode(\"utf-8\"))\n```\n\nThis code creates a client with the `httpx-sse` plugin, sends a request to an SSE endpoint, and then iterates over the events in the response, printing each event's data.",
+        "cited": []
+      },
+      {
+        "question": "Is response.url a string?",
+        "answerable": true,
+        "status": "answered",
+        "refused_by": null,
+        "correct": true,
+        "first_token_s": 1.82,
+        "answer": "No, `response.url` is not a string. According to the Requests Compatibility Guide, `response.url` returns a `URL` instance, not a string. You should use `str(response.url)` if you need a string instance. [1]",
+        "cited": [
+          "compatibility.md > Requests Compatibility Guide > Request URLs"
+        ]
+      },
+      {
+        "question": "In which mode must I open files for upload?",
+        "answerable": true,
+        "status": "answered",
+        "refused_by": null,
+        "correct": true,
+        "first_token_s": 1.8,
+        "answer": "You must open files for upload in binary mode to avoid character encoding issues. [1]",
+        "cited": [
+          "compatibility.md > Requests Compatibility Guide > Upload files"
+        ]
+      },
+      {
+        "question": "How do I check that a response was successful without raising?",
+        "answerable": true,
+        "status": "uncited",
+        "refused_by": null,
+        "correct": true,
+        "first_token_s": 1.7,
+        "answer": "You can use the `response.is_success` property to check if a response was successful without raising an exception. \n\n```pycon\n>>> r = httpx.get('https://httpbin.org/get')\n>>> r.is_success\nTrue\n```\n\nThis property returns `True` if the response status code is in the 2xx range (200-299), and `False` otherwise.",
+        "cited": []
+      },
+      {
+        "question": "What is the population of Madrid?",
+        "answerable": false,
+        "status": "refused",
+        "refused_by": "gate",
+        "correct": false,
+        "first_token_s": 0.4,
+        "answer": "I don't know. I couldn't find anything in the docs that answers this.",
+        "cited": []
+      },
+      {
+        "question": "How do I reverse a linked list?",
+        "answerable": false,
+        "status": "refused",
+        "refused_by": "gate",
+        "correct": false,
+        "first_token_s": 0.1,
+        "answer": "I don't know. I couldn't find anything in the docs that answers this.",
+        "cited": []
+      },
+      {
+        "question": "How do I write a Dockerfile for Node?",
+        "answerable": false,
+        "status": "refused",
+        "refused_by": "gate",
+        "correct": false,
+        "first_token_s": 0.12,
+        "answer": "I don't know. I couldn't find anything in the docs that answers this.",
+        "cited": []
+      },
+      {
+        "question": "What is the best restaurant in Lima?",
+        "answerable": false,
+        "status": "refused",
+        "refused_by": "gate",
+        "correct": false,
+        "first_token_s": 0.1,
+        "answer": "I don't know. I couldn't find anything in the docs that answers this.",
+        "cited": []
+      },
+      {
+        "question": "How do I take a screenshot of a page with HTTPX?",
+        "answerable": false,
+        "status": "refused",
+        "refused_by": "gate",
+        "correct": false,
+        "first_token_s": 0.17,
+        "answer": "I don't know. I couldn't find anything in the docs that answers this.",
+        "cited": []
+      },
+      {
+        "question": "How do I sign requests with AWS Signature V4?",
+        "answerable": false,
+        "status": "refused",
+        "refused_by": "gate",
+        "correct": false,
+        "first_token_s": 0.11,
+        "answer": "I don't know. I couldn't find anything in the docs that answers this.",
+        "cited": []
+      },
+      {
+        "question": "Does HTTPX support gRPC?",
+        "answerable": false,
+        "status": "refused",
+        "refused_by": "model",
+        "correct": false,
+        "first_token_s": 1.76,
+        "answer": "I don't know.",
+        "cited": []
+      },
+      {
+        "question": "How do I use HTTPX in the browser with Pyodide?",
+        "answerable": false,
+        "status": "refused",
+        "refused_by": "gate",
+        "correct": false,
+        "first_token_s": 0.36,
+        "answer": "I don't know. I couldn't find anything in the docs that answers this.",
+        "cited": []
+      },
+      {
+        "question": "How do I limit the download speed in kilobytes?",
+        "answerable": false,
+        "status": "refused",
+        "refused_by": "gate",
+        "correct": false,
+        "first_token_s": 0.12,
+        "answer": "I don't know. I couldn't find anything in the docs that answers this.",
+        "cited": []
+      },
+      {
+        "question": "Can HTTPX generate an OpenAPI client for me?",
+        "answerable": false,
+        "status": "refused",
+        "refused_by": "model",
+        "correct": false,
+        "first_token_s": 1.25,
+        "answer": "I don't know.",
+        "cited": []
+      },
+      {
+        "question": "What is the salary of an HTTPX maintainer?",
+        "answerable": false,
+        "status": "refused",
+        "refused_by": "gate",
+        "correct": false,
+        "first_token_s": 0.16,
+        "answer": "I don't know. I couldn't find anything in the docs that answers this.",
+        "cited": []
+      },
+      {
+        "question": "How do I crawl a whole site following robots.txt?",
+        "answerable": false,
+        "status": "refused",
+        "refused_by": "gate",
+        "correct": false,
+        "first_token_s": 0.15,
+        "answer": "I don't know. I couldn't find anything in the docs that answers this.",
+        "cited": []
+      },
+      {
+        "question": "How do I export HTTPX metrics to Prometheus?",
+        "answerable": false,
+        "status": "refused",
+        "refused_by": "gate",
+        "correct": false,
+        "first_token_s": 0.17,
+        "answer": "I don't know. I couldn't find anything in the docs that answers this.",
+        "cited": []
+      },
+      {
+        "question": "How do I implement a circuit breaker with HTTPX?",
+        "answerable": false,
+        "status": "refused",
+        "refused_by": "gate",
+        "correct": false,
+        "first_token_s": 0.23,
+        "answer": "I don't know. I couldn't find anything in the docs that answers this.",
+        "cited": []
+      },
+      {
+        "question": "What is the maximum URL length HTTPX accepts?",
+        "answerable": false,
+        "status": "refused",
+        "refused_by": "gate",
+        "correct": false,
+        "first_token_s": 0.15,
+        "answer": "I don't know. I couldn't find anything in the docs that answers this.",
+        "cited": []
+      },
+      {
+        "question": "How do I make HTTPX requests from Rust?",
+        "answerable": false,
+        "status": "refused",
+        "refused_by": "model",
+        "correct": false,
+        "first_token_s": 1.82,
+        "answer": "I don't know.",
+        "cited": []
+      }
+    ],
+    "score + check": [
+      {
+        "question": "How do I add query string parameters to a URL?",
+        "answerable": true,
+        "status": "uncited",
+        "refused_by": null,
+        "correct": true,
+        "first_token_s": 0.89,
+        "answer": "You can add query string parameters to a URL using the `params` keyword in HTTPX. For example:\n\n```pycon\n>>> params = {'key1': 'value1', 'key2': 'value2'}\n>>> r = httpx.get('https://httpbin.org/get', params=params)\n```\n\nThis will result in a URL like `https://httpbin.org/get?key2=value2&key1=value1`.",
+        "cited": []
+      },
+      {
+        "question": "How do I get the response body as bytes?",
+        "answerable": true,
+        "status": "answered",
+        "refused_by": null,
+        "correct": true,
+        "first_token_s": 3.36,
+        "answer": "You can get the response body as bytes by accessing the `content` attribute of the response object:\n\n```pycon\n>>> r.content\nb'<!doctype html>\\n<html>\\n<head>\\n<title>Example Domain</title>...'\n```\n\nThis will return the raw bytes of the response body, without any decoding or encoding applied. [2]",
+        "cited": [
+          "quickstart.md > QuickStart > Binary Response Content"
+        ]
+      },
+      {
+        "question": "How do I parse a JSON response?",
+        "answerable": true,
+        "status": "uncited",
+        "refused_by": null,
+        "correct": true,
+        "first_token_s": 3.76,
+        "answer": "You can parse a JSON response using the `response.json()` method. This method returns a Python dictionary representing the JSON response.\n\n```python\nr = httpx.get('https://api.github.com/events')\ndata = r.json()\nprint(data)\n```\n\nThis will print the JSON response as a Python dictionary.",
+        "cited": []
+      },
+      {
+        "question": "How do I submit an HTML form?",
+        "answerable": true,
+        "status": "uncited",
+        "refused_by": null,
+        "correct": true,
+        "first_token_s": 4.11,
+        "answer": "To submit an HTML form using httpx, you can use the `data` parameter to pass the form data as a dictionary. Here's an example:\n\n```pycon\n>>> import httpx\n>>> data = {'key1': 'value1', 'key2': 'value2'}\n>>> r = httpx.post(\"https://httpbin.org/post\", data=data)\n>>> print(r.text)\n{\n  ...\n  \"form\": {\n    \"key2\": \"value2\",\n    \"key1\": \"value1\"\n  },\n  ...\n}\n```\n\nNote that this example uses a `POST` request, but you can use other types of requests as well.",
+        "cited": []
+      },
+      {
+        "question": "How do I set a cookie on a request?",
+        "answerable": true,
+        "status": "uncited",
+        "refused_by": null,
+        "correct": true,
+        "first_token_s": 1.01,
+        "answer": "To set a cookie on a request, you can use the `cookies` parameter when constructing the request:\n\n```pycon\n>>> request = httpx.Request(\"GET\", \"https://example.org\", headers={'host': 'example.org'}, cookies={\"cookie_name\": \"cookie_value\"})\n>>> response = client.send(request)\n```\n\nAlternatively, you can use the `httpx.Request` constructor with the `cookies` parameter:\n\n```pycon\n>>> request = httpx.Request(\"GET\", \"https://example.org\", cookies={\"cookie_name\": \"cookie_value\"})\n>>> response = client.send(request)\n```",
+        "cited": []
+      },
+      {
+        "question": "Are response header names case sensitive?",
+        "answerable": true,
+        "status": "answered",
+        "refused_by": null,
+        "correct": true,
+        "first_token_s": 2.79,
+        "answer": "The `Headers` data type is case-insensitive, so you can use any capitalization. [1]",
+        "cited": [
+          "quickstart.md > QuickStart > Response Headers"
+        ]
+      },
+      {
+        "question": "How do I show a progress bar while downloading?",
+        "answerable": true,
+        "status": "uncited",
+        "refused_by": null,
+        "correct": true,
+        "first_token_s": 0.76,
+        "answer": "You can show a progress bar while downloading by using the `response.num_bytes_downloaded` property and a library like `tqdm`. Here's an example:\n\n```python\nimport tempfile\nimport httpx\nfrom tqdm import tqdm\n\nwith tempfile.NamedTemporaryFile() as download_file:\n    url = \"https://speed.hetzner.de/100MB.bin\"\n    with httpx.stream(\"GET\", url) as response:\n        total = int(response.headers[\"Content-Length\"])\n        with tqdm(total=total, unit_scale=True, unit_divisor=1024, unit=\"B\") as progress:\n            for chunk in response.iter_bytes():\n                download_file.write(chunk)\n                progress.update(response.num_bytes_downloaded)\n```\n\nThis will display a progress bar that updates as the download progresses.",
+        "cited": []
+      },
+      {
+        "question": "What happens if both the client and the request set headers?",
+        "answerable": true,
+        "status": "answered",
+        "refused_by": null,
+        "correct": true,
+        "first_token_s": 0.84,
+        "answer": "When both the client and the request set headers, the values are combined together for headers, query parameters, and cookies. For all other parameters, the request-level value takes priority. [1]",
+        "cited": [
+          "advanced/clients.md > Clients > Merging of configuration"
+        ]
+      },
+      {
+        "question": "What does pip install httpx[http2] give me?",
+        "answerable": true,
+        "status": "answered",
+        "refused_by": null,
+        "correct": true,
+        "first_token_s": 1.63,
+        "answer": "This command installs the httpx library with HTTP/2 support. [1]",
+        "cited": [
+          "index.md > Index > Installation"
+        ]
+      },
+      {
+        "question": "How do I use HTTPX from the terminal?",
+        "answerable": true,
+        "status": "uncited",
+        "refused_by": null,
+        "correct": true,
+        "first_token_s": 0.61,
+        "answer": "To use HTTPX from the terminal, you can install the `httpx[cli]` package and then use the `httpx` command directly. For example:\n\n```bash\nhttpx http://httpbin.org/json\n```\n\nThis will send a GET request to `http://httpbin.org/json` and print the response.",
+        "cited": []
+      },
+      {
+        "question": "How do I write my own authentication scheme?",
+        "answerable": true,
+        "status": "answered",
+        "refused_by": null,
+        "correct": true,
+        "first_token_s": 0.76,
+        "answer": "To write your own authentication scheme, you need to create a class that inherits from `httpx.Auth`. This class should override the `auth_flow` method, which is used by both `httpx.Client` and `httpx.AsyncClient`. \n\nYou can override the `auth_flow` method to perform your custom authentication logic. If your authentication scheme requires I/O operations, you should override the `sync_auth_flow` and `async_auth_flow` methods instead.\n\nHere's a basic example of how you can create a custom authentication scheme:\n\n```python\nclass MyCustomAuth(httpx.Auth):\n    def __init__(self, token):\n        self.token = token\n\n    async def auth_flow(self, request):\n        # Perform your custom authentication logic here\n        # For example, you can check if the token is valid\n        # and return a response if it is, or raise an exception if it's not\n        pass\n\n    def sync_auth_flow(self, request):\n        # Perform your custom authentication logic here\n        # For example, you can check if the token is valid\n        # and return a response if it is, or raise an exception if it's not\n        pass\n\n    def async_auth_flow(self, request):\n        # Perform your custom authentication logic here\n        # For example, you can check if the token is valid\n        # and return a response if it is, or raise an exception if it's not\n        pass\n```\n\nNote that you should raise a `RuntimeError` if you want to support only one of the two methods, as shown in example [2].",
+        "cited": [
+          "advanced/authentication.md > Authentication > Custom authentication schemes"
+        ]
+      },
+      {
+        "question": "How do I pass a username and password to the proxy?",
+        "answerable": true,
+        "status": "answered",
+        "refused_by": null,
+        "correct": true,
+        "first_token_s": 0.84,
+        "answer": "You can pass a username and password to the proxy by including them in the `userinfo` section of the proxy URL. For example:\n\n```python\nwith httpx.Client(proxy=\"http://username:password@localhost:8030\") as client:\n    ...\n```\n\nThis will pass the username and password to the proxy server. [1]",
+        "cited": [
+          "advanced/proxies.md > Proxies > Authentication"
+        ]
+      },
+      {
+        "question": "How do I present a client certificate to the server?",
+        "answerable": true,
+        "status": "uncited",
+        "refused_by": null,
+        "correct": true,
+        "first_token_s": 3.39,
+        "answer": "To present a client certificate to the server, you can use the `load_cert_chain()` API and specify the client certificate file when creating the `httpx.Client` instance.\n\n```python\nctx = ssl.create_default_context()\nctx.load_cert_chain(certfile=\"path/to/client.pem\")  # Optionally also keyfile or password.\nclient = httpx.Client(verify=ctx)\n```\n\nThis will load the client certificate from the specified file and present it to the server when making requests.",
+        "cited": []
+      },
+      {
+        "question": "How do I trust a self-signed certificate on localhost?",
+        "answerable": true,
+        "status": "uncited",
+        "refused_by": null,
+        "correct": true,
+        "first_token_s": 2.91,
+        "answer": "To trust a self-signed certificate on localhost, you can use the `trustme` library to generate a CA bundle that includes the self-signed certificate. Here's an example:\n\n```python\nimport trustme\n\n# Generate a CA bundle that includes the self-signed certificate\ntrustme.generate_ca_bundle(\"localhost\")\n\n# Create a default SSL context with the CA bundle\nctx = ssl.create_default_context(cafile=\"ca_bundle.pem\")\n\n# Create an HTTP client with the SSL context\nclient = httpx.Client(proxy=\"http://localhost:8080/\", verify=ctx)\n```\n\nNote that you'll need to replace `\"localhost\"` with the actual hostname or IP address of your local server.\n\nAlternatively, you can use the `--insecure` option when creating the HTTP client to disable certificate verification:\n\n```python\nclient = httpx.Client(proxy=\"http://localhost:8080/\", verify=False)\n```\n\nHowever, this is not recommended for production use, as it can make your connection vulnerable to man-in-the-middle attacks.",
+        "cited": []
+      },
+      {
+        "question": "How do I see debug output of what HTTPX does on the network?",
+        "answerable": true,
+        "status": "uncited",
+        "refused_by": null,
+        "correct": true,
+        "first_token_s": 1.28,
+        "answer": "To see the debug output of what `httpx` does on the network, you can use Python's standard logging to output information about the underlying network behaviour. \n\nHere's an example configuration:\n\n```python\nimport logging\nimport httpx\n\nlogging.basicConfig(\n    format=\"%(levelname)s [%(asctime)s] %(name)s - %(message)s\",\n    datefmt=\"%Y-%m-%d %H:%M:%S\",\n    level=logging.DEBUG\n)\n\nhttpx.get(\"https://www.example.com\")\n```\n\nThis will send debug level output to the console, or wherever `stdout` is directed too. \n\nNote that the exact formatting of the debug logging may be subject to change across different versions of `httpx` and `httpcore`. If you need to rely on a particular format, it is recommended that you pin installation of these packages to fixed versions.",
+        "cited": []
+      },
+      {
+        "question": "What is the difference between forwarding and tunnelling through a proxy?",
+        "answerable": true,
+        "status": "answered",
+        "refused_by": null,
+        "correct": true,
+        "first_token_s": 1.29,
+        "answer": "According to [1], the main difference between forwarding and tunnelling through a proxy is:\n\n*   **Forwarding**: The proxy makes the request for you, and sends back the response it obtained from the server.\n*   **Tunnelling**: The proxy establishes a TCP connection to the server on your behalf, and the client reuses this connection to send the request and receive the response.\n\nHere's a simple example to illustrate the difference:\n\n```python\n# Forwarding\nwith httpx.Client(proxy=\"http://myproxy.org\") as client:\n    response = client.get(\"https://www.example.com\")\n\n# Tunnelling\nwith httpx.Client() as client:\n    response = client.get(\"https://www.example.com\", proxy=\"http://myproxy.org\")\n```\n\nIn the first example, the proxy makes the request for you and sends back the response. In the second example, the client establishes a TCP connection to the server on your behalf, and the proxy reuses this connection to send the request and receive the response.",
+        "cited": [
+          "advanced/proxies.md > Proxies > Proxy mechanisms > FORWARD vs TUNNEL"
+        ]
+      },
+      {
+        "question": "How do I guess the charset automatically?",
+        "answerable": true,
+        "status": "uncited",
+        "refused_by": null,
+        "correct": true,
+        "first_token_s": 2.98,
+        "answer": "To guess the charset automatically, you need to set the `default_encoding` argument to a callable that uses auto-detection. You can use the `chardet` or `charset-normalizer` package for this purpose.\n\nHere's an example using `chardet`:\n\n```python\nimport chardet\n\ndef autodetect_encoding(bytes):\n    return chardet.detect(bytes)['encoding']\n\nclient = httpx.Client(default_encoding=autodetect_encoding)\nresponse = client.get(...)\nprint(response.encoding)\nprint(response.text)\n```\n\nOr, using `charset-normalizer`:\n\n```python\nimport charset_normalizer\n\ndef autodetect_encoding(bytes):\n    return charset_normalizer.detect(bytes)['encoding']\n\nclient = httpx.Client(default_encoding=autodetect_encoding)\nresponse = client.get(...)\nprint(response.encoding)\nprint(response.text)\n```\n\nNote that you need to install the `chardet` or `charset-normalizer` package using pip before running this code.",
+        "cited": []
+      },
+      {
+        "question": "Does HTTPX work with asyncio?",
+        "answerable": true,
+        "status": "answered",
+        "refused_by": null,
+        "correct": true,
+        "first_token_s": 1.16,
+        "answer": "Yes, HTTPX works with asyncio. It will auto-detect which of asyncio or trio to use as the backend for socket operations and concurrency primitives. [1]",
+        "cited": [
+          "async.md > Async Support > Supported async environments"
+        ]
+      },
+      {
+        "question": "Do I have to close an async client?",
+        "answerable": true,
+        "status": "answered",
+        "refused_by": null,
+        "correct": true,
+        "first_token_s": 0.66,
+        "answer": "No, you don't have to close an async client explicitly. According to [1], you can use `await client.aclose()` to close a client explicitly, but it's not required. The client will automatically close when it goes out of scope.",
+        "cited": [
+          "async.md > Async Support > API Differences > Opening and closing clients"
+        ]
+      },
+      {
+        "question": "How do I stream a request body with AsyncClient?",
+        "answerable": true,
+        "status": "uncited",
+        "refused_by": null,
+        "correct": true,
+        "first_token_s": 0.81,
+        "answer": "To stream a request body with `AsyncClient`, you should use the `stream` method as an async context block. Here's an example:\n\n```python\nasync def upload_bytes():\n    # yield byte content\n    yield b'Hello, world!'\n    yield b'Another byte'\n\nasync def main():\n    async with httpx.AsyncClient() as client:\n        async with client.stream('POST', 'https://www.example.com/', content=upload_bytes()) as response:\n            async for chunk in response.aiter_bytes():\n                # process the chunk\n                print(chunk)\n\nawait main()\n```\n\nThis code creates an `AsyncClient`, streams a POST request to the specified URL with the `upload_bytes` generator as the request body, and processes the response chunks.",
+        "cited": []
+      },
+      {
+        "question": "How do I test a FastAPI app directly, without a network?",
+        "answerable": true,
+        "status": "uncited",
+        "refused_by": null,
+        "correct": false,
+        "first_token_s": 4.44,
+        "answer": "You can use the `httpx` client with the WSGI transport to test a FastAPI app directly, without a network. \n\nHere's an example:\n\n```python\nfrom fastapi import FastAPI\nfrom httpx import Client, WSGITransport\n\napp = FastAPI()\n\n# Create a WSGI transport\ntransport = httpx.WSGITransport(app=app)\n\n# Create a client with the WSGI transport\nwith Client(transport=transport, base_url=\"http://testserver\") as client:\n    # Make a request to the FastAPI app\n    response = client.get(\"/\")\n    print(response.status_code)\n```\n\nThis will allow you to test your FastAPI app directly, without a network, by using the `httpx` client with the WSGI transport.",
+        "cited": []
+      },
+      {
+        "question": "How do I send different URLs through different transports?",
+        "answerable": true,
+        "status": "uncited",
+        "refused_by": null,
+        "correct": true,
+        "first_token_s": 3.74,
+        "answer": "You can use the `mounts` argument when creating an `httpx.Client` instance to map different URLs to different transports. For example:\n\n```python\nmounts = {\n    \"http://\": httpx.HTTPTransport(proxy=\"http://localhost:8081\"),\n    \"https://\": httpx.HTTPTransport(proxy=\"http://localhost:8082\"),\n    \"http://example.com\": None,\n    \"https://example.com\": None,\n}\nclient = httpx.Client(mounts=mounts)\n```\n\nIn this example, all requests to `http://localhost:8081` will be routed through the first transport, all requests to `http://localhost:8082` will be routed through the second transport, and all requests to `http://example.com` and `https://example.com` will not be routed through any transport.",
+        "cited": []
+      },
+      {
+        "question": "How do I bind to a specific local IP address?",
+        "answerable": true,
+        "status": "refused",
+        "refused_by": "gate",
+        "correct": false,
+        "first_token_s": 9.79,
+        "answer": "I don't know. I couldn't find anything in the docs that answers this.",
+        "cited": []
+      },
+      {
+        "question": "Which package gives me WebSocket support?",
+        "answerable": true,
+        "status": "answered",
+        "refused_by": null,
+        "correct": true,
+        "first_token_s": 0.7,
+        "answer": "The package that gives you WebSocket support is `httpx-ws`. [1]",
+        "cited": [
+          "third_party_packages.md > Third Party Packages > Plugins > httpx-ws"
+        ]
+      },
+      {
+        "question": "How do I consume server-sent events?",
+        "answerable": true,
+        "status": "uncited",
+        "refused_by": null,
+        "correct": true,
+        "first_token_s": 0.61,
+        "answer": "To consume Server-Sent Events (SSE) with HTTPX, you can use the `httpx-sse` plugin. Here's an example:\n\n```python\nimport httpx\n\n# Create a client with the httpx-sse plugin\nclient = httpx.Client(sessions=[httpx.Sessions([httpx.SSE()])])\n\n# Create a URL for the SSE endpoint\nurl = \"https://example.com/sse\"\n\n# Send a request to the SSE endpoint\nresponse = client.get(url)\n\n# Iterate over the events in the response\nfor event in response.events:\n    if event.type == httpx.SSEEventTypes.EVENT:\n        print(event.data.decode(\"utf-8\"))\n```\n\nThis code creates a client with the `httpx-sse` plugin, sends a request to an SSE endpoint, and then iterates over the events in the response, printing each event's data.",
+        "cited": []
+      },
+      {
+        "question": "Is response.url a string?",
+        "answerable": true,
+        "status": "answered",
+        "refused_by": null,
+        "correct": true,
+        "first_token_s": 0.81,
+        "answer": "No, `response.url` is not a string. According to the Requests Compatibility Guide, `response.url` returns a `URL` instance, not a string. You should use `str(response.url)` if you need a string instance. [1]",
+        "cited": [
+          "compatibility.md > Requests Compatibility Guide > Request URLs"
+        ]
+      },
+      {
+        "question": "In which mode must I open files for upload?",
+        "answerable": true,
+        "status": "answered",
+        "refused_by": null,
+        "correct": true,
+        "first_token_s": 3.74,
+        "answer": "You must open files for upload in binary mode to avoid character encoding issues. [1]",
+        "cited": [
+          "compatibility.md > Requests Compatibility Guide > Upload files"
+        ]
+      },
+      {
+        "question": "How do I check that a response was successful without raising?",
+        "answerable": true,
+        "status": "uncited",
+        "refused_by": null,
+        "correct": true,
+        "first_token_s": 0.8,
+        "answer": "You can use the `response.is_success` property to check if a response was successful without raising an exception. \n\n```pycon\n>>> r = httpx.get('https://httpbin.org/get')\n>>> r.is_success\nTrue\n```\n\nThis property returns `True` if the response status code is in the 2xx range (200-299), and `False` otherwise.",
+        "cited": []
+      },
+      {
+        "question": "What is the population of Madrid?",
+        "answerable": false,
+        "status": "refused",
+        "refused_by": "gate",
+        "correct": false,
+        "first_token_s": 3.12,
+        "answer": "I don't know. I couldn't find anything in the docs that answers this.",
+        "cited": []
+      },
+      {
+        "question": "How do I reverse a linked list?",
+        "answerable": false,
+        "status": "refused",
+        "refused_by": "gate",
+        "correct": false,
+        "first_token_s": 2.17,
+        "answer": "I don't know. I couldn't find anything in the docs that answers this.",
+        "cited": []
+      },
+      {
+        "question": "How do I write a Dockerfile for Node?",
+        "answerable": false,
+        "status": "refused",
+        "refused_by": "gate",
+        "correct": false,
+        "first_token_s": 1.63,
+        "answer": "I don't know. I couldn't find anything in the docs that answers this.",
+        "cited": []
+      },
+      {
+        "question": "What is the best restaurant in Lima?",
+        "answerable": false,
+        "status": "refused",
+        "refused_by": "gate",
+        "correct": false,
+        "first_token_s": 2.29,
+        "answer": "I don't know. I couldn't find anything in the docs that answers this.",
+        "cited": []
+      },
+      {
+        "question": "How do I take a screenshot of a page with HTTPX?",
+        "answerable": false,
+        "status": "refused",
+        "refused_by": "gate",
+        "correct": false,
+        "first_token_s": 2.55,
+        "answer": "I don't know. I couldn't find anything in the docs that answers this.",
+        "cited": []
+      },
+      {
+        "question": "How do I sign requests with AWS Signature V4?",
+        "answerable": false,
+        "status": "refused",
+        "refused_by": "gate",
+        "correct": false,
+        "first_token_s": 1.94,
+        "answer": "I don't know. I couldn't find anything in the docs that answers this.",
+        "cited": []
+      },
+      {
+        "question": "Does HTTPX support gRPC?",
+        "answerable": false,
+        "status": "refused",
+        "refused_by": "gate",
+        "correct": false,
+        "first_token_s": 1.86,
+        "answer": "I don't know. I couldn't find anything in the docs that answers this.",
+        "cited": []
+      },
+      {
+        "question": "How do I use HTTPX in the browser with Pyodide?",
+        "answerable": false,
+        "status": "refused",
+        "refused_by": "gate",
+        "correct": false,
+        "first_token_s": 1.85,
+        "answer": "I don't know. I couldn't find anything in the docs that answers this.",
+        "cited": []
+      },
+      {
+        "question": "How do I limit the download speed in kilobytes?",
+        "answerable": false,
+        "status": "refused",
+        "refused_by": "gate",
+        "correct": false,
+        "first_token_s": 2.14,
+        "answer": "I don't know. I couldn't find anything in the docs that answers this.",
+        "cited": []
+      },
+      {
+        "question": "Can HTTPX generate an OpenAPI client for me?",
+        "answerable": false,
+        "status": "refused",
+        "refused_by": "gate",
+        "correct": false,
+        "first_token_s": 2.08,
+        "answer": "I don't know. I couldn't find anything in the docs that answers this.",
+        "cited": []
+      },
+      {
+        "question": "What is the salary of an HTTPX maintainer?",
+        "answerable": false,
+        "status": "refused",
+        "refused_by": "gate",
+        "correct": false,
+        "first_token_s": 2.99,
+        "answer": "I don't know. I couldn't find anything in the docs that answers this.",
+        "cited": []
+      },
+      {
+        "question": "How do I crawl a whole site following robots.txt?",
+        "answerable": false,
+        "status": "uncited",
+        "refused_by": null,
+        "correct": false,
+        "first_token_s": 5.36,
+        "answer": "You can use the `follow_redirects=True` parameter and the `robots` parameter to follow the robots.txt rules. Here's an example:\n\n```pycon\nimport httpx\n\ndef crawl_site(url, robots):\n    mounts = {\n        \"all://*\": httpx.HTTPTransport(proxy=\"http://localhost:8030\"),\n    }\n    httpx.mount(\"all://*\", mounts[\"all://*\"])\n\n    for line in robots.splitlines():\n        if line.startswith(\"Disallow:\"):\n            url = line.split(\":\")[1].strip()\n            mounts[\"all://{}\".format(url)] = httpx.HTTPTransport(proxy=\"http://localhost:8030\")\n\n    with httpx.Client(follow_redirects=True, proxies=mounts) as client:\n        response = client.get(url)\n        print(response.status_code, response.url)\n\nrobots = \"\"\"\nUser-agent: *\nDisallow: /private\n\"\"\"\ncrawl_site(\"http://example.com\", robots)\n```\n\nThis will crawl the site, following the robots.txt rules, and print the status code and URL of each response.",
+        "cited": []
+      },
+      {
+        "question": "How do I export HTTPX metrics to Prometheus?",
+        "answerable": false,
+        "status": "refused",
+        "refused_by": "gate",
+        "correct": false,
+        "first_token_s": 1.76,
+        "answer": "I don't know. I couldn't find anything in the docs that answers this.",
+        "cited": []
+      },
+      {
+        "question": "How do I implement a circuit breaker with HTTPX?",
+        "answerable": false,
+        "status": "refused",
+        "refused_by": "gate",
+        "correct": false,
+        "first_token_s": 2.09,
+        "answer": "I don't know. I couldn't find anything in the docs that answers this.",
+        "cited": []
+      },
+      {
+        "question": "What is the maximum URL length HTTPX accepts?",
+        "answerable": false,
+        "status": "refused",
+        "refused_by": "gate",
+        "correct": false,
+        "first_token_s": 1.83,
+        "answer": "I don't know. I couldn't find anything in the docs that answers this.",
+        "cited": []
+      },
+      {
+        "question": "How do I make HTTPX requests from Rust?",
+        "answerable": false,
+        "status": "refused",
+        "refused_by": "gate",
+        "correct": false,
+        "first_token_s": 1.8,
+        "answer": "I don't know. I couldn't find anything in the docs that answers this.",
+        "cited": []
+      }
+    ]
+  }
 }

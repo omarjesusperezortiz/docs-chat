@@ -1,16 +1,7 @@
 import { useState } from "react";
 import Markdown from "react-markdown";
-import type { Source } from "./api";
 import { linkCitations } from "./citations";
-
-export type Turn = {
-  id: number;
-  question: string;
-  answer: string;
-  sources: Source[];
-  cited: number[];
-  status: "loading" | "answered" | "uncited" | "refused" | "error" | "stopped";
-};
+import type { Turn } from "./useChat";
 
 const NOTES: Partial<Record<Turn["status"], string>> = {
   uncited: "This answer cites no source. Check it before you trust it.",
@@ -18,7 +9,9 @@ const NOTES: Partial<Record<Turn["status"], string>> = {
   stopped: "Stopped.",
 };
 
-export function Answer({ turn }: { turn: Turn }) {
+type Props = { turn: Turn; onVote: (turn: Turn, value: 1 | -1) => void };
+
+export function Answer({ turn, onVote }: Props) {
   const [openId, setOpenId] = useState<number | null>(null);
   const { answer, sources, status } = turn;
   const open = sources.find((source) => source.id === openId);
@@ -92,6 +85,18 @@ export function Answer({ turn }: { turn: Turn }) {
           </header>
           <Markdown>{open.text}</Markdown>
         </section>
+      )}
+
+      {turn.id !== null && (
+        <div className="votes">
+          <span className="muted">Did this help?</span>
+          <button aria-pressed={turn.vote === 1} onClick={() => onVote(turn, 1)}>
+            Yes
+          </button>
+          <button aria-pressed={turn.vote === -1} onClick={() => onVote(turn, -1)}>
+            No
+          </button>
+        </div>
       )}
     </article>
   );

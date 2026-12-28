@@ -104,16 +104,16 @@
       <section id="unknown" class="scene clip" data-start="24.9" data-duration="5.3" data-track-index="0">
         <div class="question typed" id="q4">How do I bake sourdough bread?</div>
         <div id="refuse">I don't know.</div>
-        <div id="best">Best match in the docs: 0.00. Needed: 0.63.</div>
-        <div class="caption" id="c4">Weak match? The model is never called.</div>
+        <div id="best">Do the docs contain the answer? The model says no.</div>
+        <div class="caption" id="c4">Weak match? It has to ask that first.</div>
       </section>
 
       <!-- 5. Results from eval/results.json -->
       <section id="numbers" class="scene clip" data-start="30.2" data-duration="6.3" data-track-index="0">
-        <div class="question">Tested with 40 questions on real docs</div>
-        <div class="stat"><span class="big"><span class="was">73</span> → 96%</span><span>right section found first,<br />vector search → full pipeline</span></div>
-        <div class="stat"><span class="big">21 of 26</span><span>answered with the expected facts<br />(the other 5 were refused)</span></div>
-        <div class="stat"><span class="big">13 of 14</span><span>refused when the docs<br />had no answer</span></div>
+        <div class="question">Tested on real docs</div>
+        <div class="stat"><span class="big"><span class="was">81</span> → 91%</span><span>right section found first (54 questions),<br />vector search → full pipeline</span></div>
+        <div class="stat"><span class="big">26 of 28</span><span>answered with the expected facts<br />(first version: 24)</span></div>
+        <div class="stat"><span class="big">15 of 16</span><span>refused when the docs<br />had no answer</span></div>
       </section>
 
       <!-- 6. End card -->

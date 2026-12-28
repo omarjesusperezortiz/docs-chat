@@ -25,6 +25,13 @@ PROMPT = ChatPromptTemplate.from_messages(
 )
 
 
+CHECK = ChatPromptTemplate.from_template(
+    "Sources:\n\n{sources}\n\nQuestion: {question}\n\n"
+    "Do the sources contain the information needed to answer the question? "
+    "Reply with one word: yes or no."
+)
+
+
 def find_citations(answer: str, source_count: int) -> list[int]:
     """Return the source numbers cited in the prose, skipping code such as `items[1]`."""
     prose = re.sub(r"```.*?(```|$)|`[^`\n]*`", "", answer, flags=re.DOTALL)
@@ -43,18 +50,19 @@ def format_sources(hits: list[Hit]) -> str:
 
 
 class DocsChat:
-    def __init__(self, retriever, model, min_score: float, top_k: int = 4):
+    def __init__(self, retriever, model, min_score: float, top_k: int = 4, check_weak: bool = True):
         self.retriever = retriever
         self.model = model
         self.min_score = min_score
         self.top_k = top_k
+        self.check_weak = check_weak
 
     def stream(self, question: str) -> Iterator[dict]:
         """Yield one `sources` event, many `token` events and one `done` event."""
         hits = self.retriever.search(question, k=self.top_k)
 
-        # Gate: if even the best source is a weak match, do not let the model guess.
-        if not hits or hits[0].score < self.min_score:
+        # Gate: do not let the model write an answer that the sources do not contain.
+        if not hits or not self.sources_are_enough(question, hits):
             yield {"type": "sources", "sources": []}
             yield {"type": "token", "text": REFUSAL}
             yield {"type": "done", "status": "refused", "cited": []}
@@ -75,6 +83,19 @@ class DocsChat:
         else:
             status = "answered" if cited else "uncited"
         yield {"type": "done", "status": status, "cited": cited}
+
+    def sources_are_enough(self, question: str, hits: list[Hit]) -> bool:
+        """A strong match passes. For a weak one, ask the model a yes/no question.
+
+        The reranker gives low scores to good matches that use other words, for example
+        "Why am I getting a 301?" and the section about redirects.
+        """
+        if hits[0].score >= self.min_score:
+            return True
+        if not self.check_weak:
+            return False
+        messages = CHECK.format_messages(sources=format_sources(hits), question=question)
+        return self.model.invoke(messages).text.strip().lower().startswith("yes")
 
 
 def to_source(number: int, hit: Hit) -> dict:

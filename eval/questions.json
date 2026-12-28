@@ -163,7 +163,7 @@
     "facts": []
   },
   {
-    "split": "test",
+    "split": "dev",
     "question": "What are the four kinds of timeout?",
     "gold": [
       "advanced/timeouts.md#Timeouts > Fine"
@@ -184,7 +184,7 @@
     ]
   },
   {
-    "split": "test",
+    "split": "dev",
     "question": "Which exception is raised when no connection is available in the pool in time?",
     "gold": [
       "advanced/timeouts.md#Timeouts > Fine"
@@ -196,7 +196,7 @@
     ]
   },
   {
-    "split": "test",
+    "split": "dev",
     "question": "How do I remove the time limit from a request completely?",
     "gold": [
       "advanced/timeouts.md",
@@ -210,7 +210,7 @@
     ]
   },
   {
-    "split": "test",
+    "split": "dev",
     "question": "What is the default maximum number of connections?",
     "gold": [
       "advanced/resource-limits.md"
@@ -222,7 +222,7 @@
     ]
   },
   {
-    "split": "test",
+    "split": "dev",
     "question": "How long are idle keep-alive connections kept?",
     "gold": [
       "advanced/resource-limits.md"
@@ -235,7 +235,7 @@
     ]
   },
   {
-    "split": "test",
+    "split": "dev",
     "question": "Why am I getting a 301 instead of the final page?",
     "gold": [
       "quickstart.md#QuickStart > Redirection",
@@ -248,7 +248,7 @@
     ]
   },
   {
-    "split": "test",
+    "split": "dev",
     "question": "How do I upload a file?",
     "gold": [
       "quickstart.md#QuickStart > Sending Multipart",
@@ -261,7 +261,7 @@
     ]
   },
   {
-    "split": "test",
+    "split": "dev",
     "question": "How do I send a custom user agent?",
     "gold": [
       "quickstart.md#QuickStart > Custom Headers",
@@ -274,7 +274,7 @@
     ]
   },
   {
-    "split": "test",
+    "split": "dev",
     "question": "How do I make a 404 raise an error?",
     "gold": [
       "quickstart.md#QuickStart > Response Status",
@@ -288,7 +288,7 @@
     ]
   },
   {
-    "split": "test",
+    "split": "dev",
     "question": "Which base class catches both connection errors and bad status codes?",
     "gold": [
       "quickstart.md#QuickStart > Exceptions",
@@ -301,7 +301,7 @@
     ]
   },
   {
-    "split": "test",
+    "split": "dev",
     "question": "How do I download a big file without loading it all in memory?",
     "gold": [
       "quickstart.md#QuickStart > Streaming",
@@ -315,7 +315,7 @@
     ]
   },
   {
-    "split": "test",
+    "split": "dev",
     "question": "What do I need to install to use a SOCKS proxy?",
     "gold": [
       "advanced/proxies.md#Proxies > SOCKS",
@@ -328,7 +328,7 @@
     ]
   },
   {
-    "split": "test",
+    "split": "dev",
     "question": "My proxy fails with 'The handshake operation timed out'. What should I change?",
     "gold": [
       "troubleshooting.md"
@@ -340,7 +340,7 @@
     ]
   },
   {
-    "split": "test",
+    "split": "dev",
     "question": "What does SSL_CERT_FILE do?",
     "gold": [
       "environment_variables.md",
@@ -354,7 +354,7 @@
     ]
   },
   {
-    "split": "test",
+    "split": "dev",
     "question": "How do I make HTTPX ignore environment variables?",
     "gold": [
       "environment_variables.md"
@@ -366,7 +366,7 @@
     ]
   },
   {
-    "split": "test",
+    "split": "dev",
     "question": "How can I read credentials from a .netrc file?",
     "gold": [
       "advanced/authentication.md#Authentication > NetRC"
@@ -378,7 +378,7 @@
     ]
   },
   {
-    "split": "test",
+    "split": "dev",
     "question": "Is digest auth safe over plain http?",
     "gold": [
       "advanced/authentication.md#Authentication > Digest"
@@ -392,7 +392,7 @@
     ]
   },
   {
-    "split": "test",
+    "split": "dev",
     "question": "How do I retry failed connections?",
     "gold": [
       "advanced/transports.md#Transports > HTTP Transport",
@@ -405,7 +405,7 @@
     ]
   },
   {
-    "split": "test",
+    "split": "dev",
     "question": "How do I connect through a Unix domain socket?",
     "gold": [
       "advanced/transports.md#Transports > HTTP Transport"
@@ -417,7 +417,7 @@
     ]
   },
   {
-    "split": "test",
+    "split": "dev",
     "question": "How do I return fake responses in my tests?",
     "gold": [
       "advanced/transports.md#Transports > Mock",
@@ -434,7 +434,7 @@
     ]
   },
   {
-    "split": "test",
+    "split": "dev",
     "question": "How do I test a Flask app without starting a server?",
     "gold": [
       "advanced/transports.md#Transports > WSGI"
@@ -446,7 +446,7 @@
     ]
   },
   {
-    "split": "test",
+    "split": "dev",
     "question": "How can I check whether the response used HTTP/2?",
     "gold": [
       "http2.md#HTTP/2 > Inspecting",
@@ -459,7 +459,7 @@
     ]
   },
   {
-    "split": "test",
+    "split": "dev",
     "question": "Can event hooks be normal functions with AsyncClient?",
     "gold": [
       "advanced/event-hooks.md"
@@ -471,7 +471,7 @@
     ]
   },
   {
-    "split": "test",
+    "split": "dev",
     "question": "Which package adds caching?",
     "gold": [
       "compatibility.md#Requests Compatibility Guide > Caching",
@@ -485,7 +485,7 @@
     ]
   },
   {
-    "split": "test",
+    "split": "dev",
     "question": "How do I send a body with a DELETE request?",
     "gold": [
       "compatibility.md#Requests Compatibility Guide > Request body"
@@ -498,7 +498,7 @@
     ]
   },
   {
-    "split": "test",
+    "split": "dev",
     "question": "What text encoding is assumed when the server does not send a charset?",
     "gold": [
       "advanced/text-encodings.md"
@@ -510,86 +510,539 @@
     ]
   },
   {
-    "split": "test",
+    "split": "dev",
     "question": "How do I bake sourdough bread?",
     "gold": [],
     "facts": []
   },
   {
-    "split": "test",
+    "split": "dev",
     "question": "What is the weather in Barcelona today?",
     "gold": [],
     "facts": []
   },
   {
-    "split": "test",
+    "split": "dev",
     "question": "How do I center a div in CSS?",
     "gold": [],
     "facts": []
   },
   {
-    "split": "test",
+    "split": "dev",
     "question": "How do I create a React component?",
     "gold": [],
     "facts": []
   },
   {
-    "split": "test",
+    "split": "dev",
     "question": "How do I send a GraphQL subscription with HTTPX?",
     "gold": [],
     "facts": []
   },
   {
-    "split": "test",
+    "split": "dev",
     "question": "How do I solve a CAPTCHA with HTTPX?",
     "gold": [],
     "facts": []
   },
   {
-    "split": "test",
+    "split": "dev",
     "question": "How much does an HTTPX enterprise licence cost?",
     "gold": [],
     "facts": []
   },
   {
-    "split": "test",
+    "split": "dev",
     "question": "How many requests per second can HTTPX handle?",
     "gold": [],
     "facts": []
   },
   {
-    "split": "test",
+    "split": "dev",
     "question": "How do I resume a partially downloaded file?",
     "gold": [],
     "facts": []
   },
   {
-    "split": "test",
+    "split": "dev",
     "question": "How do I open an FTP connection with HTTPX?",
     "gold": [],
     "facts": []
   },
   {
-    "split": "test",
+    "split": "dev",
     "question": "How do I use a custom DNS server?",
     "gold": [],
     "facts": []
   },
   {
-    "split": "test",
+    "split": "dev",
     "question": "When will HTTPX 2.0 be released?",
     "gold": [],
     "facts": []
   },
   {
-    "split": "test",
+    "split": "dev",
     "question": "How do I install HTTPX with conda?",
     "gold": [],
     "facts": []
   },
   {
-    "split": "test",
+    "split": "dev",
     "question": "How do I parse HTML with HTTPX?",
+    "gold": [],
+    "facts": []
+  },
+  {
+    "split": "test",
+    "question": "How do I add query string parameters to a URL?",
+    "gold": [
+      "quickstart.md#Passing Parameters"
+    ],
+    "facts": [
+      [
+        "params"
+      ]
+    ]
+  },
+  {
+    "split": "test",
+    "question": "How do I get the response body as bytes?",
+    "gold": [
+      "quickstart.md#Binary Response"
+    ],
+    "facts": [
+      [
+        ".content"
+      ]
+    ]
+  },
+  {
+    "split": "test",
+    "question": "How do I parse a JSON response?",
+    "gold": [
+      "quickstart.md#JSON Response"
+    ],
+    "facts": [
+      [
+        ".json()"
+      ]
+    ]
+  },
+  {
+    "split": "test",
+    "question": "How do I submit an HTML form?",
+    "gold": [
+      "quickstart.md#Sending Form"
+    ],
+    "facts": [
+      [
+        "data"
+      ]
+    ]
+  },
+  {
+    "split": "test",
+    "question": "How do I set a cookie on a request?",
+    "gold": [
+      "quickstart.md#Cookies",
+      "compatibility.md#Cookies"
+    ],
+    "facts": [
+      [
+        "cookies"
+      ]
+    ]
+  },
+  {
+    "split": "test",
+    "question": "Are response header names case sensitive?",
+    "gold": [
+      "quickstart.md#Response Headers"
+    ],
+    "facts": [
+      [
+        "insensitive",
+        "not case",
+        "any capitali"
+      ]
+    ]
+  },
+  {
+    "split": "test",
+    "question": "How do I show a progress bar while downloading?",
+    "gold": [
+      "advanced/clients.md#Monitoring download"
+    ],
+    "facts": [
+      [
+        "num_bytes_downloaded",
+        "tqdm",
+        "rich"
+      ]
+    ]
+  },
+  {
+    "split": "test",
+    "question": "What happens if both the client and the request set headers?",
+    "gold": [
+      "advanced/clients.md#Merging"
+    ],
+    "facts": [
+      [
+        "combined",
+        "merged",
+        "merge"
+      ]
+    ]
+  },
+  {
+    "split": "test",
+    "question": "What does pip install httpx[http2] give me?",
+    "gold": [
+      "http2.md",
+      "index.md#Installation"
+    ],
+    "facts": [
+      [
+        "http/2"
+      ]
+    ]
+  },
+  {
+    "split": "test",
+    "question": "How do I use HTTPX from the terminal?",
+    "gold": [
+      "index.md#Index"
+    ],
+    "facts": [
+      [
+        "httpx[cli]"
+      ]
+    ]
+  },
+  {
+    "split": "test",
+    "question": "How do I write my own authentication scheme?",
+    "gold": [
+      "advanced/authentication.md#Custom"
+    ],
+    "facts": [
+      [
+        "auth_flow",
+        "httpx.Auth"
+      ]
+    ]
+  },
+  {
+    "split": "test",
+    "question": "How do I pass a username and password to the proxy?",
+    "gold": [
+      "advanced/proxies.md#Authentication"
+    ],
+    "facts": [
+      [
+        "username:password"
+      ]
+    ]
+  },
+  {
+    "split": "test",
+    "question": "How do I present a client certificate to the server?",
+    "gold": [
+      "advanced/ssl.md#Client side"
+    ],
+    "facts": [
+      [
+        "load_cert_chain"
+      ]
+    ]
+  },
+  {
+    "split": "test",
+    "question": "How do I trust a self-signed certificate on localhost?",
+    "gold": [
+      "advanced/ssl.md#local server"
+    ],
+    "facts": [
+      [
+        "trustme",
+        "create_default_context",
+        "cafile"
+      ]
+    ]
+  },
+  {
+    "split": "test",
+    "question": "How do I see debug output of what HTTPX does on the network?",
+    "gold": [
+      "logging.md",
+      "advanced/extensions.md#trace"
+    ],
+    "facts": [
+      [
+        "logging",
+        "trace"
+      ]
+    ]
+  },
+  {
+    "split": "test",
+    "question": "What is the difference between forwarding and tunnelling through a proxy?",
+    "gold": [
+      "advanced/proxies.md#FORWARD"
+    ],
+    "facts": [
+      [
+        "connect"
+      ]
+    ]
+  },
+  {
+    "split": "test",
+    "question": "How do I guess the charset automatically?",
+    "gold": [
+      "advanced/text-encodings.md#auto-detection"
+    ],
+    "facts": [
+      [
+        "default_encoding",
+        "chardet"
+      ]
+    ]
+  },
+  {
+    "split": "test",
+    "question": "Does HTTPX work with asyncio?",
+    "gold": [
+      "async.md"
+    ],
+    "facts": [
+      [
+        "asyncio",
+        "AsyncClient"
+      ]
+    ]
+  },
+  {
+    "split": "test",
+    "question": "Do I have to close an async client?",
+    "gold": [
+      "async.md#Opening and closing"
+    ],
+    "facts": [
+      [
+        "aclose",
+        "async with"
+      ]
+    ]
+  },
+  {
+    "split": "test",
+    "question": "How do I stream a request body with AsyncClient?",
+    "gold": [
+      "async.md#Streaming requests"
+    ],
+    "facts": [
+      [
+        "async bytes generator",
+        "async def",
+        "async generator"
+      ]
+    ]
+  },
+  {
+    "split": "test",
+    "question": "How do I test a FastAPI app directly, without a network?",
+    "gold": [
+      "advanced/transports.md#ASGI"
+    ],
+    "facts": [
+      [
+        "ASGITransport"
+      ]
+    ]
+  },
+  {
+    "split": "test",
+    "question": "How do I send different URLs through different transports?",
+    "gold": [
+      "advanced/transports.md#Mounting",
+      "compatibility.md#Proxy keys"
+    ],
+    "facts": [
+      [
+        "mounts"
+      ]
+    ]
+  },
+  {
+    "split": "test",
+    "question": "How do I bind to a specific local IP address?",
+    "gold": [
+      "advanced/transports.md#HTTP Transport"
+    ],
+    "facts": [
+      [
+        "local_address"
+      ]
+    ]
+  },
+  {
+    "split": "test",
+    "question": "Which package gives me WebSocket support?",
+    "gold": [
+      "third_party_packages.md#httpx-ws"
+    ],
+    "facts": [
+      [
+        "httpx-ws"
+      ]
+    ]
+  },
+  {
+    "split": "test",
+    "question": "How do I consume server-sent events?",
+    "gold": [
+      "third_party_packages.md#httpx-sse"
+    ],
+    "facts": [
+      [
+        "httpx-sse"
+      ]
+    ]
+  },
+  {
+    "split": "test",
+    "question": "Is response.url a string?",
+    "gold": [
+      "compatibility.md#Request URLs"
+    ],
+    "facts": [
+      [
+        "url` instance",
+        "url instance",
+        "str(response.url)"
+      ]
+    ]
+  },
+  {
+    "split": "test",
+    "question": "In which mode must I open files for upload?",
+    "gold": [
+      "compatibility.md#Upload files"
+    ],
+    "facts": [
+      [
+        "binary"
+      ]
+    ]
+  },
+  {
+    "split": "test",
+    "question": "How do I check that a response was successful without raising?",
+    "gold": [
+      "compatibility.md#Checking for success"
+    ],
+    "facts": [
+      [
+        "is_success"
+      ]
+    ]
+  },
+  {
+    "split": "test",
+    "question": "What is the population of Madrid?",
+    "gold": [],
+    "facts": []
+  },
+  {
+    "split": "test",
+    "question": "How do I reverse a linked list?",
+    "gold": [],
+    "facts": []
+  },
+  {
+    "split": "test",
+    "question": "How do I write a Dockerfile for Node?",
+    "gold": [],
+    "facts": []
+  },
+  {
+    "split": "test",
+    "question": "What is the best restaurant in Lima?",
+    "gold": [],
+    "facts": []
+  },
+  {
+    "split": "test",
+    "question": "How do I take a screenshot of a page with HTTPX?",
+    "gold": [],
+    "facts": []
+  },
+  {
+    "split": "test",
+    "question": "How do I sign requests with AWS Signature V4?",
+    "gold": [],
+    "facts": []
+  },
+  {
+    "split": "test",
+    "question": "Does HTTPX support gRPC?",
+    "gold": [],
+    "facts": []
+  },
+  {
+    "split": "test",
+    "question": "How do I use HTTPX in the browser with Pyodide?",
+    "gold": [],
+    "facts": []
+  },
+  {
+    "split": "test",
+    "question": "How do I limit the download speed in kilobytes?",
+    "gold": [],
+    "facts": []
+  },
+  {
+    "split": "test",
+    "question": "Can HTTPX generate an OpenAPI client for me?",
+    "gold": [],
+    "facts": []
+  },
+  {
+    "split": "test",
+    "question": "What is the salary of an HTTPX maintainer?",
+    "gold": [],
+    "facts": []
+  },
+  {
+    "split": "test",
+    "question": "How do I crawl a whole site following robots.txt?",
+    "gold": [],
+    "facts": []
+  },
+  {
+    "split": "test",
+    "question": "How do I export HTTPX metrics to Prometheus?",
+    "gold": [],
+    "facts": []
+  },
+  {
+    "split": "test",
+    "question": "How do I implement a circuit breaker with HTTPX?",
+    "gold": [],
+    "facts": []
+  },
+  {
+    "split": "test",
+    "question": "What is the maximum URL length HTTPX accepts?",
+    "gold": [],
+    "facts": []
+  },
+  {
+    "split": "test",
+    "question": "How do I make HTTPX requests from Rust?",
     "gold": [],
     "facts": []
   }

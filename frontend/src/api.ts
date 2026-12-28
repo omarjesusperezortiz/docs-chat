@@ -10,8 +10,10 @@ export type Source = {
 export type ChatEvent =
   | { type: "sources"; sources: Source[] }
   | { type: "token"; text: string }
-  | { type: "done"; status: "answered" | "uncited" | "refused"; cited: number[] }
+  | { type: "done"; id: number; status: "answered" | "uncited" | "refused"; cited: number[] }
   | { type: "error"; message: string };
+
+export type Vote = 1 | -1 | null;
 
 /** Network chunks can end in the middle of a line, so keep the rest for later. */
 export async function* readLines(body: ReadableStream<Uint8Array>) {
@@ -30,10 +32,11 @@ export async function* readLines(body: ReadableStream<Uint8Array>) {
 }
 
 export async function* askDocs(
+  api: string,
   question: string,
   signal: AbortSignal,
 ): AsyncGenerator<ChatEvent> {
-  const response = await fetch("/api/chat", {
+  const response = await fetch(`${api}/api/chat`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ question }),
@@ -45,4 +48,13 @@ export async function* askDocs(
   for await (const line of readLines(response.body)) {
     yield JSON.parse(line) as ChatEvent;
   }
+}
+
+export async function sendVote(api: string, id: number, vote: Vote) {
+  const response = await fetch(`${api}/api/vote`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id, vote }),
+  });
+  if (!response.ok) throw new Error("The vote was not saved.");
 }

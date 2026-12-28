@@ -14,11 +14,6 @@ class FakeRetriever:
         return [Hit(Document(page_content="Default is 5s.", metadata=meta), self.score)]
 
 
-class ExplodingModel:
-    def stream(self, messages):
-        raise AssertionError("the model must not be called")
-
-
 def run(answer, score=0.9):
     model = FakeListChatModel(responses=[answer])
     events = list(DocsChat(FakeRetriever(score), model, min_score=0.5).stream("timeout?"))
@@ -40,13 +35,32 @@ def test_streams_sources_then_tokens_then_done():
     assert done == {"type": "done", "status": "answered", "cited": [1]}
 
 
-def test_weak_matches_are_refused_without_calling_the_model():
-    chat = DocsChat(FakeRetriever(0.1), ExplodingModel(), min_score=0.5)
-    events = list(chat.stream("capital of Peru?"))
+def ask_weak(replies, **options):
+    model = FakeListChatModel(responses=replies)
+    chat = DocsChat(FakeRetriever(0.1), model, min_score=0.5, **options)
+    return list(chat.stream("capital of Peru?"))
+
+
+def test_weak_match_is_refused_when_the_model_says_the_sources_are_not_enough():
+    events = ask_weak(["No.", "Lima [1]."])
     assert [e["type"] for e in events] == ["sources", "token", "done"]
     assert events[0]["sources"] == []
     assert events[1]["text"] == REFUSAL
     assert events[-1]["status"] == "refused"
+
+
+def test_weak_match_is_answered_when_the_model_says_the_sources_are_enough():
+    events = ask_weak(["Yes", "It is 5 seconds [1]."])
+    assert events[-1]["status"] == "answered"
+
+
+def test_the_check_can_be_turned_off():
+    assert ask_weak(["Yes", "Lima [1]."], check_weak=False)[-1]["status"] == "refused"
+
+
+def test_strong_match_skips_the_check():
+    _, text, _ = run("It is 5 seconds [1].")  # one reply only: a check would use it up
+    assert text == "It is 5 seconds [1]."
 
 
 def test_model_can_also_refuse():

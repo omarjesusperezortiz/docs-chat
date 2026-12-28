@@ -31,16 +31,22 @@ The searches are fast because the chunks were processed before the question exis
 reranker is a slower model that reads the question and one chunk **together**, and scores the
 pair from 0 to 1. It is too slow for every chunk, but fine for the best 20.
 
-In the evaluation this moved "right section first" from 77% to 96%.
+On the first test set this moved "right section first" from 77% to 96%. On the second one, from 75%
+to 86%, and there plain vector search did slightly better (89%). Small tests move a lot.
 
 ## 4. Decide whether to answer (`chat.py`)
 
-If the best score is under 0.63, the answer is "I don't know" and the model is never called.
-It cannot invent an answer it was never asked for.
+A score of 0.95 or more means a strong match, and the model answers directly. Below that, we first
+ask the model one small question: *do these sources contain the answer, yes or no?* Only a "yes"
+continues.
 
-`eval/run.py` chose 0.63 using 16 `dev` questions. The 40 `test` questions were kept apart:
-choosing a threshold and measuring it on the same questions would make the result look better
-than it is.
+The first version had no second question: a low score was a refusal. That refused good questions
+that use other words. "Why am I getting a 301?" scored 0.00 against the section about redirects,
+because the section never says "301". I tried two bigger rerankers first, and they made the same
+mistakes. Asking the model fixed most of them, for about half a second more.
+
+`eval/run.py` chose the threshold on 56 `dev` questions. The 44 `test` questions were kept apart:
+choosing a value and measuring it on the same questions makes the result look better than it is.
 
 ## 5. Write the answer
 
@@ -64,26 +70,42 @@ would need a second check.
 {"type": "sources", "sources": [{"id": 1, "file": "environment_variables.md"}]}
 {"type": "token", "text": "Use "}
 {"type": "token", "text": "`NO_PROXY` [1]."}
-{"type": "done", "status": "answered", "cited": [1]}
+{"type": "done", "status": "answered", "cited": [1], "id": 42}
 ```
 
 In the frontend, `api.ts` reads those lines. Network chunks can end in the middle of a line, or
-even of a character, so it keeps the unfinished part until the rest arrives. `App.tsx` applies
+even of a character, so it keeps the unfinished part until the rest arrives. `useChat.ts` applies
 each event to the current answer and `Answer.tsx` draws it.
+
+## 7. Remember what was asked
+
+`log.py` saves each question in SQLite with its result, the time until the first word, and later the
+vote. The `id` in the `done` event is what the browser sends back to vote. If the reader leaves
+halfway, the question is saved as `stopped`.
+
+The insights page groups the unanswered questions. "How do I X?" and "how do i x" count as one, but
+two different ways of asking the same thing do not.
+
+## 8. The widget
+
+`widget-entry.tsx` is the same React chat, built as one plain script. It creates a **shadow root**, a
+part of the page with its own CSS, so the website and the widget cannot break each other's styles.
+Browsers block calls to other websites by default, so the server lists who may call it (CORS).
 
 ## Questions to expect in an interview
 
 - **Why LangChain?** For the parts where it saves work: one interface for any chat model, and
   the Chroma and embeddings integrations. The search logic is plain Python, because that is
   the part I need to understand and test.
-- **Why not only vector search?** Measured: 73% right section first, against 96% for the full
-  pipeline.
+- **Why not only vector search?** Over 54 questions the full pipeline puts the right section first
+  91% of the time, against 81%. On one of the two test sets vector search alone was slightly better,
+  so I would measure again on other docs.
 - **How do the tests run without models?** `DocsChat` and `HybridRetriever` receive the model
   and the database as arguments, so tests pass small fakes. It is dependency injection, as in
   NestJS or Spring.
-- **What is the weakest part?** The threshold. It wrongly refused 5 of 26 questions, and in
-  all 5 the right section had been found.
-- **What would you do next?** Use more `dev` questions to choose the threshold, try a stronger
-  reranker, and check that each cited source really supports the sentence.
+- **What is the weakest part?** The small model. It forgets to cite in about half of its answers and
+  sometimes invents code. The checks catch a missing citation, not a wrong sentence.
+- **What would you do next?** Test prompt changes with an automatic comparison, so an improvement in
+  citations cannot quietly break something else.
 - **What if there were a million chunks?** BM25 lives in memory and is rebuilt at start. I would
   move it to a search engine that does keyword and vector search together.
